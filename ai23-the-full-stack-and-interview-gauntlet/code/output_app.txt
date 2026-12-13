@@ -1,0 +1,16 @@
+TASK: In the Just Known AI series, what was GPT-2's top guess for the next word after 'The sky looks blue because'?
+TOOLS: ['calculator', 'search_series']
+--- step 1, the model wrote:
+<tool_call>
+{"name": "search_series", "arguments": {"query": "GPT-2's top guess for the next word after 'The sky looks blue because'"}}
+</tool_call>
+--- our code ran {"name": "search_series", "arguments": {"query": "GPT-2's top guess for the next word after 'The sky looks blue because'"}}
+--- result: [AI01 S08] Stop three: the transformer, the T in GPT. This is where most of the computation happens. The token vectors climb through a stack of layers. The small GPT-2, the one we'll run later, has twelve. The biggest GPT-3 has ninety-six. Each layer does two things. First, attention. Every token looks back over itself and the tokens before it, and weighs which ones matter right now. Blue looks back and finds sky. A word like it can work out what it refers to. Second, every vector passes, separately, through the same small neural network, which refines it. Layer by layer, blue stops being just a word, and becomes blue, the color of the sky, in a question about why. At the top, the last token's vector holds what the model needs to guess what comes next. Attention gets its own episode, episode 16.
+
+[AI14 S04] Episode one showed GPT-2's tokens: why is the sky blue becomes six of them. Each has an ID, its place in a fixed list called the vocabulary. GPT-2's has fifty thousand two hundred fifty-seven entries. A word's leading space is part of its token, and that matters. In the middle of a sentence, with its space, strawberry is a single token. On its own, it's three: st, raw and berry. Capitalized, the first piece changes. In capitals, it's four different tokens. Same word, different numbers.
+
+[AI01 S10] Stop four: probabilities. That final vector becomes one score for every token in the vocabulary: 50,257 scores for GPT-2. A function called softmax turns them into probabilities that add up to one hundred percent. Here are real numbers from GPT-2. Give it: the sky looks blue because. Its top guess is of, at 28 percent. Then the, at 17. Then it, at about 11. Then a long tail of tiny chances. Notice what the model hasn't done. It hasn't chosen anything. It has only said how likely each next token is.
+--- step 2, the model wrote:
+The top guess for the next word after "The sky looks blue because" in the Just Known AI series is "of," with a probability of approximately 28%.
+ANSWER: The top guess for the next word after "The sky looks blue because" in the Just Known AI series is "of," with a probability of approximately 28%.
+(answer after 2 steps) · messages sent: 0

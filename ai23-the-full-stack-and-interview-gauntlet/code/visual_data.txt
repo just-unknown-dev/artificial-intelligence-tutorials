@@ -1,0 +1,340 @@
+
+== 0. setup: Qwen3-0.6B, read from its config and its weights ==
+python 3.14.3 · torch 2.14.1+cpu · transformers 5.20.2 · CPU threads: 8
+Qwen3-0.6B @ c1899de289: blocks (layers) 28 · numbers per token (hidden size) 1024 · query heads 16 · key-value heads 8 · numbers per head 128 · MLP size 3072 · activation silu · vocabulary rows 151,936 · tied input/output table True · rope_theta 1,000,000 · stored as torch.bfloat16 (loaded here as torch.float32)
+tokenizer: 151,669 tokens (the table has 151,936 rows; the extra rows are unused padding) · stop token '<|im_end|>' = 151645
+parameters: 596,049,920 · token table (also the output layer) 155,582,464 (26.1%) · attention 176,160,768 (29.6%) · MLP 264,241,152 (44.3%) · norms 65,536 (0.0%)
+a position table in the weights: none (positions are rotations of the queries and keys: rotary)
+GPT-2 small (AI01, AI16): 124,439,808 parameters · 12 blocks · 768 numbers per token · 12 heads, each with its own keys and values · vocabulary 50,257 · context 1,024 (from AI16's visual_data.txt §0)
+
+== 1. the app's text: the chat template (thinking off), its tokens and IDs ==
+text: "<|im_start|>user\nWhy is the sky blue?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+tokens (18): ["<|im_start|>", "user", "\n", "Why", " is", " the", " sky", " blue", "?", "<|im_end|>", "\n", "<|im_start|>", "assistant", "\n", "<think>", "\n\n", "</think>", "\n\n"]
+IDs: [151644, 872, 198, 10234, 374, 279, 12884, 6303, 30, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271]
+special tokens: {"<|im_start|>": 151644, "<|im_end|>": 151645, "<think>": 151667, "</think>": 151668} · tokens that are special: 5 of 18
+the question alone in Qwen3: [["Why", 10234], [" is", 374], [" the", 279], [" sky", 12884], [" blue", 6303], ["?", 30]]
+the question in GPT-2 (AI01, AI14): [["Why", 5195], [" is", 318], [" the", 262], [" sky", 6766], [" blue", 4171], ["?", 30]] (re-run in section 9)
+everything around the question: 12 tokens
+
+== 2. embeddings: each ID picks one row of the table ==
+table: [151936, 1024] = 155,582,464 numbers; the same table scores the next token at the top (tied: True)
+  row 10234 ('Why'): first 6 of 1024: [-0.019, -0.012, -0.016, 0.043, -0.005, -0.011] · length 0.817
+  row 374 (' is'): first 6 of 1024: [0.019, 0.021, -0.054, -0.04, -0.021, 0.023] · length 0.764
+  row 279 (' the'): first 6 of 1024: [-0.007, 0.025, -0.051, -0.015, 0.013, 0.025] · length 0.704
+  row 12884 (' sky'): first 6 of 1024: [-0.028, -0.059, 0.006, 0.049, -0.016, -0.043] · length 0.867
+  row 6303 (' blue'): first 6 of 1024: [-0.006, -0.051, -0.001, 0.021, -0.026, -0.028] · length 0.828
+  row 30 ('?'): first 6 of 1024: [-0.04, 0.026, -0.042, -0.005, 0.004, -0.014] · length 0.912
+  nearest rows to ' sky' (cosine, its own row left out): [[" Sky", 0.696], ["Sky", 0.621], ["天空", 0.588], [" skies", 0.582], ["sky", 0.525], [".sky", 0.466], [" heavens", 0.43], ["天", 0.383]]
+  nearest rows to ' blue' (cosine, its own row left out): [["blue", 0.821], [" Blue", 0.794], ["Blue", 0.75], ["蓝", 0.747], ["蓝色", 0.693], ["_blue", 0.685], ["-blue", 0.675], [".blue", 0.656]]
+  cosine(' sky', ' blue'): 0.148
+positions: no table; every query and key is rotated by an angle that grows with its position (rope_theta 1,000,000); GPT-2 instead learned a 1,024 x 768 position table (AI16 §7)
+
+== 3. the stack: 28 blocks; the last prompt token's vector, read out after every block ==
+block 0's parts (name, shape): [["self_attn.q_proj.weight", [2048, 1024]], ["self_attn.k_proj.weight", [1024, 1024]], ["self_attn.v_proj.weight", [1024, 1024]], ["self_attn.o_proj.weight", [1024, 2048]], ["self_attn.q_norm.weight", [128]], ["self_attn.k_norm.weight", [128]], ["mlp.gate_proj.weight", [3072, 1024]], ["mlp.up_proj.weight", [3072, 1024]], ["mlp.down_proj.weight", [1024, 3072]], ["input_layernorm.weight", [1024]], ["post_attention_layernorm.weight", [1024]]]
+each block: attention 6,291,456 numbers · MLP 9,437,184 · norms 2,304
+  queries: 16 heads x 128 = 2048 numbers · keys and values: 8 heads x 128 = 1024 each (two query heads share one key-value head: grouped-query attention)
+position read: the last prompt token, '\n\n' (number 18): what comes next is the first answer token
+[after block (0 = the embedding, before any block), the top next token if we stopped here and scored the vector, its probability %, the vector's length]:
+  [0, "\n\n", 100.0, 1.0]
+  [1, " internally", 2.69, 7.0]
+  [2, "-be", 3.82, 9.2]
+  [3, "no", 5.56, 10.3]
+  [4, "no", 30.62, 14.6]
+  [5, "no", 32.56, 14.5]
+  [6, "no", 9.49, 16.8]
+  [7, "no", 3.62, 18.7]
+  [8, "1", 2.64, 20.6]
+  [9, "1", 12.49, 21.9]
+  [10, "trib", 3.92, 26.9]
+  [11, "is", 18.42, 36.1]
+  [12, "ating", 9.91, 39.0]
+  [13, "is", 26.14, 42.9]
+  [14, "ating", 15.25, 42.0]
+  [15, "ating", 10.08, 43.0]
+  [16, "any", 6.06, 53.2]
+  [17, "虽然", 10.37, 65.5]
+  [18, "The", 29.23, 94.9]
+  [19, "The", 81.04, 121.4]
+  [20, "The", 98.35, 153.4]
+  [21, "The", 98.85, 182.0]
+  [22, "The", 99.5, 222.4]
+  [23, "The", 99.82, 268.9]
+  [24, "The", 99.89, 330.7]
+  [25, "The", 99.87, 426.2]
+  [26, "The", 99.62, 542.2]
+  [27, "The", 99.45, 598.3]
+  [28, "The", 99.95, 380.5]
+check: the read-out after block 28 equals the model's real output: largest difference 7.13e-10
+'The' is first the top token after block 18, and stays the top token from block 18 on
+
+== 4. the first answer token: one score per row, softmax, then the pick ==
+scores: 151,936 (one per row of the table) · the top score 28.404 · softmax turns them into probabilities that add up to 1.0
+temperature 1, top 10 [token, %]: [["The", 99.955], ["There", 0.009], ["It", 0.005], ["Well", 0.003], ["Sky", 0.003], ["I", 0.003], ["While", 0.002], ["Actually", 0.002], ["Why", 0.002], ["the", 0.002]]
+  everything else: 0.014% spread over 151,926 other rows
+temperature 0.7, top 5 [token, %]: [["The", 100.0], ["There", 0.0], ["It", 0.0], ["Well", 0.0], ["Sky", 0.0]]
+temperature 1.5, top 5 [token, %]: [["The", 97.554], ["There", 0.201], ["It", 0.135], ["Well", 0.099], ["Sky", 0.087]]
+Qwen's suggested non-thinking settings (temperature 0.7, top-k 20, top-p 0.8): top-k 20 keeps 100.0% of the chances; top-p 0.8 keeps 1 token(s)
+temperature 0 (greedy): always 'The'
+
+== 5. the greedy answer, pass by pass (prefill once, then one token per pass with the KV cache) ==
+answer: 212 tokens, then the stop token '<|im_end|>' (its probability at that pass: 93.4%)
+text: "The sky appears blue because of the way light interacts with the Earth's atmosphere. Here's a simplified explanation:\n\n1. **Light Refraction**: When sunlight enters the atmosphere, it bends (refracts) as it passes through the air. This bending causes the blue light to spread out more than the red and orange light.\n\n2. **Color Spectrum**: Different colors of light (violet, blue, green, red, etc.) have different wavelengths. Blue light has a shorter wavelength, so it bends more, making it appear blue.\n\n3. **Atmospheric Scattering**: The atmosphere scatters shorter wavelengths (blue) more efficiently than longer ones (red, orange). This scattering is why the sky appears blue even when the sun is at different times of the day.\n\n4. **No Reflection or Refraction in the Sky**: The sky doesn't reflect light back to the observer, so the blue light is scattered and appears as blue.\n\nSo, the sky is blue because of the scattering of light by the atmosphere, making it appear blue."
+[pass, token, its probability %, runner-up, its %] (pass 1 is the first answer token, made by the prefill pass):
+  [1, "The", 99.95, "There", 0.01]
+  [2, " sky", 99.11, " color", 0.64]
+  [3, " appears", 89.45, " is", 10.35]
+  [4, " blue", 99.97, " **", 0.02]
+  [5, " because", 50.84, " due", 42.94]
+  [6, " of", 54.59, " it", 22.76]
+  [7, " the", 87.56, " **", 10.78]
+  [8, " way", 76.18, " scattering", 13.27]
+  [9, " light", 52.83, " sunlight", 38.68]
+  [10, " interacts", 96.15, " is", 2.14]
+  [11, " with", 99.96, " in", 0.03]
+  [12, " the", 87.15, " water", 6.83]
+  [13, " Earth", 60.34, " atmosphere", 35.94]
+  [14, "'s", 95.14, "’s", 4.84]
+  [15, " atmosphere", 97.99, " surface", 1.88]
+  [16, ".", 95.93, " and", 2.95]
+  [17, " Here", 78.75, " When", 17.91]
+  [18, "'s", 96.54, "’s", 3.41]
+  [19, " a", 97.68, " the", 0.99]
+  [20, " simplified", 72.12, " simple", 10.78]
+  [21, " explanation", 93.39, " breakdown", 3.54]
+  [22, ":\n\n", 98.51, " of", 0.76]
+  [23, "1", 95.96, "-", 1.85]
+  [24, ".", 100.0, "️", 0.0]
+  [25, " **", 99.88, " When", 0.09]
+  [26, "Light", 30.84, "Ref", 15.85]
+  [27, " Ref", 28.93, " travels", 15.05]
+  [28, "raction", 90.03, "r", 7.81]
+  [29, "**:", 96.16, ":**", 1.97]
+  [30, " When", 85.82, " As", 3.68]
+  [31, " sunlight", 99.04, " light", 0.66]
+  [32, " enters", 47.11, " (", 13.83]
+  [33, " the", 96.92, " Earth", 2.67]
+  [34, " atmosphere", 61.51, " Earth", 37.68]
+  [35, ",", 99.64, " and", 0.16]
+  [36, " it", 91.54, " part", 6.07]
+  [37, " bends", 86.25, " interacts", 2.82]
+  [38, " (", 71.79, " or", 16.77]
+  [39, "ref", 35.27, "or", 23.3]
+  [40, "r", 98.98, "ra", 0.51]
+  [41, "acts", 99.94, "act", 0.05]
+  [42, ")", 99.73, "),", 0.24]
+  [43, " as", 23.19, " due", 22.24]
+  [44, " it", 98.89, " light", 0.54]
+  [45, " passes", 70.39, " travels", 23.29]
+  [46, " through", 98.05, " from", 1.92]
+  [47, " the", 86.92, " layers", 4.44]
+  [48, " air", 89.13, " gases", 3.02]
+  [49, ".", 83.05, ",", 12.25]
+  [50, " This", 61.76, " The", 19.56]
+  [51, " bending", 94.53, " causes", 2.87]
+  [52, " causes", 79.78, " makes", 12.95]
+  [53, " the", 72.38, " different", 9.36]
+  [54, " blue", 56.4, " light", 26.99]
+  [55, " light", 66.4, " wavelengths", 15.15]
+  [56, " to", 93.13, " (", 5.01]
+  [57, " spread", 39.19, " be", 31.16]
+  [58, " out", 81.66, " more", 16.93]
+  [59, " more", 97.51, " over", 1.87]
+  [60, " than", 91.02, " compared", 5.25]
+  [61, " the", 53.02, " red", 39.6]
+  [62, " red", 98.75, " longer", 0.59]
+  [63, " and", 40.1, " light", 30.43]
+  [64, " orange", 53.12, " violet", 28.8]
+  [65, " light", 95.04, " wavelengths", 2.86]
+  [66, ".\n\n", 50.0, ",", 31.36]
+  [67, "2", 100.0, "  ", 0.0]
+  [68, ".", 100.0, " **", 0.0]
+  [69, " **", 100.0, " *", 0.0]
+  [70, "Color", 23.49, "Different", 14.38]
+  [71, " Spectrum", 37.13, " of", 15.89]
+  [72, "**:", 99.38, " Spread", 0.12]
+  [73, " Different", 51.96, " The", 28.11]
+  [74, " colors", 55.08, " wavelengths", 41.98]
+  [75, " of", 83.86, " (", 12.33]
+  [76, " light", 96.94, " the", 1.36]
+  [77, " (", 52.58, " have", 36.94]
+  [78, "v", 32.81, "red", 21.24]
+  [79, "iolet", 99.37, "ibr", 0.46]
+  [80, ",", 99.88, " to", 0.1]
+  [81, " blue", 66.93, " ind", 21.66]
+  [82, ",", 99.97, ")", 0.02]
+  [83, " green", 55.27, " red", 22.4]
+  [84, ",", 96.99, ")", 2.97]
+  [85, " red", 78.77, " etc", 19.75]
+  [86, ",", 54.22, ")", 45.15]
+  [87, " etc", 86.73, " and", 6.82]
+  [88, ".)", 99.97, ".),", 0.01]
+  [89, " have", 45.94, " bend", 28.02]
+  [90, " different", 98.08, " slightly", 1.44]
+  [91, " wavelengths", 98.82, " refr", 0.67]
+  [92, ".", 91.53, ",", 5.14]
+  [93, " Blue", 56.16, " Short", 11.96]
+  [94, " light", 96.16, " has", 2.95]
+  [95, " has", 97.27, " is", 1.53]
+  [96, " a", 96.93, " shorter", 2.18]
+  [97, " shorter", 99.22, " much", 0.25]
+  [98, " wavelength", 99.98, " wave", 0.01]
+  [99, ",", 67.76, " and", 27.16]
+  [100, " so", 74.11, " which", 11.0]
+  [101, " it", 96.86, " when", 2.35]
+  [102, " bends", 46.64, " is", 31.15]
+  [103, " more", 96.76, " the", 2.86]
+  [104, ",", 47.71, " and", 19.03]
+  [105, " making", 70.37, " which", 9.17]
+  [106, " it", 73.79, " the", 26.06]
+  [107, " appear", 98.39, " seem", 0.25]
+  [108, " blue", 85.84, " as", 3.27]
+  [109, ".\n\n", 43.05, " in", 27.82]
+  [110, "3", 99.88, "This", 0.07]
+  [111, ".", 100.0, " **", 0.0]
+  [112, " **", 100.0, " The", 0.0]
+  [113, "At", 27.83, "Cloud", 10.4]
+  [114, "mos", 100.0, "mo", 0.0]
+  [115, "pheric", 99.61, "phere", 0.38]
+  [116, " Sc", 63.03, " Water", 8.23]
+  [117, "attering", 99.54, "atter", 0.2]
+  [118, "**:", 99.21, " (", 0.7]
+  [119, " The", 48.01, " Other", 12.95]
+  [120, " atmosphere", 51.19, " Earth", 39.21]
+  [121, " sc", 42.91, " contains", 23.97]
+  [122, "atters", 100.0, "atted", 0.0]
+  [123, " shorter", 30.49, " all", 24.95]
+  [124, " wavelengths", 97.37, " wavelength", 0.74]
+  [125, " (", 72.19, " of", 15.08]
+  [126, "blue", 95.02, "like", 4.56]
+  [127, ")", 79.07, " light", 13.29]
+  [128, " more", 98.44, " in", 0.6]
+  [129, " efficiently", 34.56, " than", 28.12]
+  [130, " than", 94.66, ",", 3.55]
+  [131, " longer", 99.45, " long", 0.23]
+  [132, " ones", 83.24, " wavelengths", 16.47]
+  [133, " (", 98.77, ".", 1.0]
+  [134, "red", 95.01, "reds", 1.39]
+  [135, ",", 50.31, " and", 34.32]
+  [136, " orange", 95.93, " green", 1.65]
+  [137, ").", 74.66, ",", 17.68]
+  [138, " This", 97.53, " Even", 0.74]
+  [139, " scattering", 83.38, " is", 8.74]
+  [140, " is", 28.61, " creates", 14.2]
+  [141, " why", 44.57, " called", 22.48]
+  [142, " the", 49.23, " we", 38.22]
+  [143, " sky", 98.53, " sun", 0.39]
+  [144, " appears", 44.97, " looks", 39.02]
+  [145, " blue", 65.14, " predominantly", 12.85]
+  [146, " even", 60.26, ".\n\n", 15.71]
+  [147, " when", 26.15, " though", 25.42]
+  [148, " the", 38.77, " there", 36.62]
+  [149, " sun", 95.11, " Sun", 2.93]
+  [150, " is", 97.5, " isn", 1.62]
+  [151, " at", 50.23, " high", 16.97]
+  [152, " different", 26.88, " its", 21.44]
+  [153, " times", 52.14, " angles", 24.5]
+  [154, " of", 79.01, " or", 14.03]
+  [155, " the", 95.43, " day", 4.54]
+  [156, " day", 93.69, " year", 6.17]
+  [157, ".\n\n", 48.9, " or", 43.33]
+  [158, "4", 63.62, "In", 9.85]
+  [159, ".", 100.0, ")", 0.0]
+  [160, " **", 100.0, " Additionally", 0.0]
+  [161, "No", 14.04, "Cloud", 10.9]
+  [162, " Reflection", 8.82, " Sun", 7.96]
+  [163, " or", 46.42, "**:", 40.65]
+  [164, " Ref", 33.74, " Abs", 29.87]
+  [165, "raction", 97.38, "r", 1.56]
+  [166, " in", 35.11, " at", 15.37]
+  [167, " the", 51.82, " Space", 23.18]
+  [168, " Sky", 68.23, " Earth", 7.03]
+  [169, "**:", 97.48, " itself", 0.64]
+  [170, " The", 51.79, " Unlike", 27.93]
+  [171, " sky", 65.58, " Earth", 14.38]
+  [172, " doesn", 50.43, " itself", 18.59]
+  [173, "'t", 81.65, "’t", 18.35]
+  [174, " reflect", 70.21, " have", 11.04]
+  [175, " light", 54.18, " or", 32.52]
+  [176, " back", 28.92, " like", 10.93]
+  [177, " to", 35.14, ",", 21.48]
+  [178, " the", 48.68, " us", 29.8]
+  [179, " observer", 63.87, " viewer", 13.08]
+  [180, ",", 48.79, " because", 8.35]
+  [181, " so", 81.48, " and", 7.63]
+  [182, " the", 49.14, " only", 18.19]
+  [183, " blue", 82.2, " colors", 4.52]
+  [184, " light", 56.62, " color", 32.96]
+  [185, " is", 51.58, " remains", 8.16]
+  [186, " scattered", 43.03, " the", 13.43]
+  [187, " and", 20.54, " rather", 18.77]
+  [188, " appears", 24.4, " not", 21.58]
+  [189, " as", 41.51, " blue", 41.15]
+  [190, " blue", 54.08, " the", 23.16]
+  [191, ".\n\n", 73.34, " in", 4.59]
+  [192, "So", 38.6, "In", 31.82]
+  [193, ",", 93.48, " in", 5.98]
+  [194, " the", 46.19, " in", 42.58]
+  [195, " sky", 78.68, " answer", 8.51]
+  [196, " is", 81.72, " appears", 6.32]
+  [197, " blue", 95.21, " **", 2.8]
+  [198, " because", 91.32, " due", 3.53]
+  [199, " of", 72.71, " the", 15.53]
+  [200, " the", 38.0, " this", 37.26]
+  [201, " scattering", 55.63, " interaction", 12.44]
+  [202, " of", 98.61, " and", 0.79]
+  [203, " light", 67.96, " sunlight", 22.17]
+  [204, " by", 68.83, " from", 9.8]
+  [205, " the", 93.66, " Earth", 3.81]
+  [206, " atmosphere", 50.73, " Earth", 47.75]
+  [207, ",", 77.14, ".", 16.97]
+  [208, " making", 24.08, " with", 20.22]
+  [209, " it", 57.34, " the", 40.19]
+  [210, " appear", 71.34, " look", 19.37]
+  [211, " blue", 72.65, " as", 7.8]
+  [212, ".", 27.21, " to", 20.96]
+passes where the top token led the runner-up by under 20 points: 49: [[5, " because", 50.84, " due", 42.94], [9, " light", 52.83, " sunlight", 38.68], [26, "Light", 30.84, "Ref", 15.85], [27, " Ref", 28.93, " travels", 15.05], [39, "ref", 35.27, "or", 23.3], [43, " as", 23.19, " due", 22.24], [57, " spread", 39.19, " be", 31.16], [61, " the", 53.02, " red", 39.6], [63, " and", 40.1, " light", 30.43], [66, ".\n\n", 50.0, ",", 31.36], [70, "Color", 23.49, "Different", 14.38], [74, " colors", 55.08, " wavelengths", 41.98], [77, " (", 52.58, " have", 36.94], [78, "v", 32.81, "red", 21.24], [86, ",", 54.22, ")", 45.15], [89, " have", 45.94, " bend", 28.02], [102, " bends", 46.64, " is", 31.15], [109, ".\n\n", 43.05, " in", 27.82], [113, "At", 27.83, "Cloud", 10.4], [120, " atmosphere", 51.19, " Earth", 39.21], [121, " sc", 42.91, " contains", 23.97], [123, " shorter", 30.49, " all", 24.95], [129, " efficiently", 34.56, " than", 28.12], [135, ",", 50.31, " and", 34.32], [140, " is", 28.61, " creates", 14.2], [142, " the", 49.23, " we", 38.22], [144, " appears", 44.97, " looks", 39.02], [147, " when", 26.15, " though", 25.42], [148, " the", 38.77, " there", 36.62], [152, " different", 26.88, " its", 21.44], [157, ".\n\n", 48.9, " or", 43.33], [161, "No", 14.04, "Cloud", 10.9], [162, " Reflection", 8.82, " Sun", 7.96], [163, " or", 46.42, "**:", 40.65], [164, " Ref", 33.74, " Abs", 29.87], [166, " in", 35.11, " at", 15.37], [176, " back", 28.92, " like", 10.93], [177, " to", 35.14, ",", 21.48], [178, " the", 48.68, " us", 29.8], [187, " and", 20.54, " rather", 18.77], [188, " appears", 24.4, " not", 21.58], [189, " as", 41.51, " blue", 41.15], [192, "So", 38.6, "In", 31.82], [194, " the", 46.19, " in", 42.58], [200, " the", 38.0, " this", 37.26], [206, " atmosphere", 50.73, " Earth", 47.75], [208, " making", 24.08, " with", 20.22], [209, " it", 57.34, " the", 40.19], [212, ".", 27.21, " to", 20.96]]
+passes at 99% or more: 31 of 212 · the least sure pass: [162, " Reflection", 8.82]
+matches the hands-on's answer (output_trace.txt): True
+its first 60 tokens match AI17's saved 60-token chat answer (output_base_vs_chat.txt): True
+length: 982 characters · 160 words · 10 line breaks
+  'Refraction' appears 2 time(s), first at token 28
+  'refract' appears 1 time(s), first at token 41
+  'Scattering' appears 1 time(s), first at token 117
+  'scatter' appears 4 time(s), first at token 122
+  'Rayleigh' appears 0 time(s)
+  'wavelength' appears 3 time(s), first at token 91
+
+== 6. prefill vs decode, timed (this laptop's CPU, 8 threads, shared with other jobs: the numbers vary run to run) ==
+prefill: all 18 prompt tokens in one pass: 1.111 s in the pass above; 3 more tries: [0.868, 0.889, 0.812] s (fastest 0.812 s, 22 tokens per second)
+decode: 212 passes, one new token each: median 408.5 ms · fastest 131.7 · slowest 1479.1 · 2.4 tokens per second at the median · all passes 95.2 s
+median ms per token in each quarter of the answer (the cache grows as it goes): [311.7, 268.8, 454.9, 511.1]
+each decode pass reads all 2.38 GB of float32 weights to make one token (arithmetic: 596,049,920 x 4 bytes)
+
+== 7. the KV cache for this conversation (keys and values of every token, in every block) ==
+tokens in the cache: 230 (18 prompt + 212 answer; the stop token is never fed back) · 28 blocks, each keeping keys [1, 8, 230, 128] and values [1, 8, 230, 128] ([batch, key-value heads, tokens, numbers per head]), torch.float32
+measured: 52,756,480 bytes · formula 2 x 28 blocks x 8 heads x 128 numbers x 4 bytes x 230 tokens = 52,756,480 · equal: True
+per token: float32 229,376 bytes · bfloat16 114,688 bytes · this conversation in bfloat16: 26,378,240 bytes (26.4 MB)
+a full 32,768-token window in bfloat16: 3,758,096,384 bytes (AI18 §11: 3,758,096,384) · GPT-2 small, float32, per token: 73,728 bytes (AI18 §11: 73,728)
+
+== 8. checks against earlier episodes' saved outputs ==
+AI14 §6 Qwen3 tokens of the question: True
+AI17 §10 chat format ('= 18 tokens, of which the question is 6'): ours 18 tokens, the question 6 · same text as AI17's: True
+AI18's prompt ('Why is the sky blue? Answer in one sentence.', 23 tokens), greedy: "The sky appears blue because it contains a mixture of nitrogen and oxygen molecules that scatter light in the atmosphere." · matches AI18's saved greedy answer: True
+
+== 9. AI01's GPT-2 numbers, re-run (next_token.py's steps, then two lines of AI01's visual_data.py) ==
+  same · tokens: ['The', ' capital', ' of', ' France', ' is']
+  same · ids:    [464, 3139, 286, 4881, 318]
+  same · vocabulary size: 50257
+  same · ' the'       8.5%
+  same · ' now'       4.8%
+  same · ' a'         4.6%
+  same · ' France'    3.2%
+  same · ' Paris'     3.2%
+  same · seed 1: ' now a haven for the unemployed. Most people would rather stay'
+  same · seed 2: ' not part of Greece or of Spain. It is part of'
+next_token.py, line for line: 10 of 10 lines match AI01's output.txt
+  same as AI01's visual_data.txt · parameters: 124,439,808
+  same as AI01's visual_data.txt · tokens 'Why is the sky blue?': [('Why', 5195), (' is', 318), (' the', 262), (' sky', 6766), (' blue', 4171), ('?', 30)]
+  same as AI01's visual_data.txt · next after 'The sky looks blue because': [(' of', 28.2), (' the', 17.3), (' it', 10.6), (' we', 5.4), (' there', 4.2)]
+
+run time: 131 s
