@@ -1,0 +1,312 @@
+
+== 0. the models and their sizes ==
+python 3.14.3, torch 2.14.1+cpu, transformers 5.20.2, tokenizers 0.23.3, numpy 2.5.4, scikit-learn 1.9.1
+GPT-2 merges.txt: header '#version: 0.2'; first 5 merges ['Ġ t', 'Ġ a', 'h e', 'i n', 'r e'] ('Ġ' marks a leading space)
+GPT-2 tokenizer: byte-level BPE; vocabulary 50,257 = 256 single-byte tokens + 50,000 merges + 1 special token '<|endoftext|>' (ID 50256)
+GPT-2 small: 124,439,808 parameters; token embedding table (wte) [50257, 768] = 38,597,376 numbers (31.0% of the model); 12 layers; context 1,024 tokens
+all-MiniLM-L6-v2 (revision 1110a243fd): WordPiece tokenizer, vocabulary 30,522, lowercases text; 6 layers; 384 numbers per token and per sentence; 22,713,216 parameters
+  its sentence-transformers files: modules ['Transformer', 'Pooling', 'Normalize']; max_seq_length 256 word pieces; training data listed in data_config.json: 290 files, 1,170,060,424 lines (pairs)
+Qwen3 tokenizer (from Qwen/Qwen3-0.6B-Base, revision da87bfb608): byte-level BPE; 151,669 tokens (151,643 regular + 26 special)
+  Qwen3-0.6B config: embedding table 151,936 x 1,024 = 155,582,464 numbers (table padded past the tokenizer's size)
+
+== 1. strawberry: what each model actually sees ==
+the word: 'strawberry'; letters: 10; r's: 3 (at positions [3, 8, 9])
+GPT-2 'strawberry': [["st", 301], ["raw", 1831], ["berry", 8396]]
+GPT-2 ' strawberry': [[" strawberry", 41236]]
+GPT-2 'Strawberry': [["St", 1273], ["raw", 1831], ["berry", 8396]]
+GPT-2 ' Strawberry': [[" Strawberry", 42611]]
+GPT-2 'STRAWBERRY': [["ST", 2257], ["RAW", 20530], ["BER", 13246], ["RY", 18276]]
+GPT-2 'strawberries': [["st", 301], ["raw", 1831], ["berries", 20853]]
+GPT-2 ' strawberries': [[" strawberries", 36973]]
+GPT-2 'strawberry', r's per token: [["st", 0], ["raw", 1], ["berry", 2]] ; letters per token: [2, 3, 5]
+Qwen3 'strawberry': [["str", 495], ["aw", 672], ["berry", 15357]]
+Qwen3 ' strawberry': [[" strawberry", 72600]]
+Qwen3 'STRAWBERRY': [["ST", 784], ["RAW", 21550], ["B", 33], ["ERRY", 72895]]
+Qwen3 'strawberries': [["str", 495], ["aw", 672], ["berries", 35889]]
+MiniLM (WordPiece, lowercased) 'strawberry': [["strawberry", 16876]]
+MiniLM (WordPiece, lowercased) 'Strawberry': [["strawberry", 16876]]
+MiniLM (WordPiece, lowercased) 'STRAWBERRY': [["strawberry", 16876]]
+MiniLM (WordPiece, lowercased) 'strawberries': [["straw", 13137], ["##berries", 20968]]
+GPT-2 "How many r's are in strawberry?": 8 tokens [["How", 2437], [" many", 867], [" r", 374], ["'s", 338], [" are", 389], [" in", 287], [" strawberry", 41236], ["?", 30]]
+  what the model receives: [2437, 867, 374, 338, 389, 287, 41236, 30]
+GPT-2 'How many r\'s are in the word "strawberry"?': 13 tokens [["How", 2437], [" many", 867], [" r", 374], ["'s", 338], [" are", 389], [" in", 287], [" the", 262], [" word", 1573], [" \"", 366], ["st", 301], ["raw", 1831], ["berry", 8396], ["\"?", 13984]]
+  what the model receives: [2437, 867, 374, 338, 389, 287, 262, 1573, 366, 301, 1831, 8396, 13984]
+GPT-2 spelled out 's t r a w b e r r y': 10 tokens [["s", 82], [" t", 256], [" r", 374], [" a", 257], [" w", 266], [" b", 275], [" e", 304], [" r", 374], [" r", 374], [" y", 331]]
+  r tokens in it: 3
+Qwen3 spelled out 's t r a w b e r r y': 10 tokens [["s", 82], [" t", 259], [" r", 435], [" a", 264], [" w", 289], [" b", 293], [" e", 384], [" r", 435], [" r", 435], [" y", 379]]
+
+== 2. the corpus: the narration of AI01-AI13 ==
+rule (same as AI15's make_corpus.py): after the first '## S' heading, every non-empty line that isn't '#', '>' or '---'
+13 episodes, 617 paragraphs, 22,969 words, 133,415 characters
+as characters: 133,415 steps from a list of 73 different characters; as whole words (split at spaces, as written): 22,969 steps from a list of 4,535 different words, and any word not on the list is unknown
+tokens for the whole corpus: GPT-2 30,665 (1.335 per word, 0.749 words per token); Qwen3 29,448 (1.282 per word); MiniLM 30,746 (1.339 per word); characters: 4.35 per GPT-2 token
+
+== 3. byte pair encoding from scratch, on the corpus ==
+pre-tokenized: lowercase, letters only, split at everything else: 23,834 words, 2,454 different
+most common words: [["the", 1324], ["a", 822], ["and", 709], ["it", 487], ["one", 421], ["is", 393], ["s", 391], ["to", 330], ["of", 322], ["in", 275]]; 'strawberry' appears 0 times
+start: 26 symbols (the letters a-z), 4.396 tokens per word (one per letter)
+the rule: count every pair of neighboring symbols (weighted by word count), merge the most frequent pair into one new symbol, repeat
+first 30 merges (pair -> new symbol, how often the pair occurred):
+   1. t + h -> th (2,700)
+   2. i + n -> in (2,072)
+   3. e + r -> er (1,682)
+   4. th + e -> the (1,545)
+   5. a + n -> an (1,491)
+   6. o + n -> on (1,415)
+   7. e + s -> es (1,367)
+   8. r + e -> re (1,121)
+   9. e + n -> en (1,095)
+  10. a + t -> at (1,001)
+  11. i + t -> it (923)
+  12. an + d -> and (893)
+  13. o + u -> ou (876)
+  14. i + s -> is (866)
+  15. a + l -> al (716)
+  16. o + r -> or (707)
+  17. a + r -> ar (693)
+  18. s + t -> st (679)
+  19. l + e -> le (628)
+  20. in + g -> ing (585)
+  21. t + o -> to (584)
+  22. d + e -> de (533)
+  23. c + h -> ch (507)
+  24. s + e -> se (499)
+  25. i + g -> ig (468)
+  26. en + t -> ent (456)
+  27. o + w -> ow (444)
+  28. on + e -> one (444)
+  29. t + w -> tw (414)
+  30. n + e -> ne (407)
+merges 31-60 (new symbols): om of ion as mo ra ine fi ep ver igh ve ty un am si po wh our lo int ay ed ight that ti ag no per ut
+merges 991-1000 (new symbols): true transform turned vo were weighted ak agation alone alph
+vocabulary size (26 letters + merges) and average tokens per word on the corpus:
+  [{"merges": 0, "vocabulary": 26, "tokens_per_word": 4.396}, {"merges": 1, "vocabulary": 27, "tokens_per_word": 4.282}, {"merges": 2, "vocabulary": 28, "tokens_per_word": 4.195}, {"merges": 5, "vocabulary": 31, "tokens_per_word": 3.997}, {"merges": 10, "vocabulary": 36, "tokens_per_word": 3.746}, {"merges": 25, "vocabulary": 51, "tokens_per_word": 3.32}, {"merges": 50, "vocabulary": 76, "tokens_per_word": 2.957}, {"merges": 100, "vocabulary": 126, "tokens_per_word": 2.551}, {"merges": 200, "vocabulary": 226, "tokens_per_word": 2.121}, {"merges": 500, "vocabulary": 526, "tokens_per_word": 1.601}, {"merges": 1000, "vocabulary": 1026, "tokens_per_word": 1.289}]
+curve, tokens per word after every 25 merges (0, 25, ..., 1000): [4.396, 3.32, 2.957, 2.727, 2.551, 2.412, 2.299, 2.204, 2.121, 2.047, 1.983, 1.928, 1.877, 1.833, 1.792, 1.755, 1.719, 1.687, 1.656, 1.628, 1.601, 1.575, 1.552, 1.53, 1.509, 1.49, 1.471, 1.453, 1.437, 1.421, 1.406, 1.391, 1.377, 1.364, 1.351, 1.339, 1.328, 1.318, 1.308, 1.298, 1.289]
+'strawberry' (in the corpus 0 times), split after N merges:
+     0: ["s", "t", "r", "a", "w", "b", "e", "r", "r", "y"]
+     1: ["s", "t", "r", "a", "w", "b", "e", "r", "r", "y"]
+     2: ["s", "t", "r", "a", "w", "b", "e", "r", "r", "y"]
+     5: ["s", "t", "r", "a", "w", "b", "er", "r", "y"]
+    10: ["s", "t", "r", "a", "w", "b", "er", "r", "y"]
+    25: ["st", "r", "a", "w", "b", "er", "r", "y"]
+    50: ["st", "ra", "w", "b", "er", "r", "y"]
+   100: ["st", "ra", "w", "b", "er", "r", "y"]
+   200: ["st", "ra", "w", "b", "er", "r", "y"]
+   500: ["stra", "w", "b", "err", "y"]
+  1000: ["stra", "w", "b", "err", "y"]
+  GPT-2's own split of 'strawberry': ["st", "raw", "berry"]; with a leading space: [" strawberry"]
+'learning' (in the corpus 104 times), split after N merges:
+     0: ["l", "e", "a", "r", "n", "i", "n", "g"]
+     1: ["l", "e", "a", "r", "n", "i", "n", "g"]
+     2: ["l", "e", "a", "r", "n", "in", "g"]
+     5: ["l", "e", "a", "r", "n", "in", "g"]
+    10: ["l", "e", "a", "r", "n", "in", "g"]
+    25: ["le", "ar", "n", "ing"]
+    50: ["le", "ar", "n", "ing"]
+   100: ["learn", "ing"]
+   200: ["learning"]
+   500: ["learning"]
+  1000: ["learning"]
+  GPT-2's own split of 'learning': ["learning"]; with a leading space: [" learning"]
+'network' (in the corpus 54 times), split after N merges:
+     0: ["n", "e", "t", "w", "o", "r", "k"]
+     1: ["n", "e", "t", "w", "o", "r", "k"]
+     2: ["n", "e", "t", "w", "o", "r", "k"]
+     5: ["n", "e", "t", "w", "o", "r", "k"]
+    10: ["n", "e", "t", "w", "o", "r", "k"]
+    25: ["n", "e", "t", "w", "or", "k"]
+    50: ["ne", "tw", "or", "k"]
+   100: ["ne", "tw", "or", "k"]
+   200: ["network"]
+   500: ["network"]
+  1000: ["network"]
+  GPT-2's own split of 'network': ["network"]; with a leading space: [" network"]
+'reinforcement' (in the corpus 8 times), split after N merges:
+     0: ["r", "e", "i", "n", "f", "o", "r", "c", "e", "m", "e", "n", "t"]
+     1: ["r", "e", "i", "n", "f", "o", "r", "c", "e", "m", "e", "n", "t"]
+     2: ["r", "e", "in", "f", "o", "r", "c", "e", "m", "e", "n", "t"]
+     5: ["r", "e", "in", "f", "o", "r", "c", "e", "m", "e", "n", "t"]
+    10: ["re", "in", "f", "o", "r", "c", "e", "m", "en", "t"]
+    25: ["re", "in", "f", "or", "c", "e", "m", "en", "t"]
+    50: ["re", "in", "f", "or", "c", "e", "m", "ent"]
+   100: ["re", "in", "for", "c", "e", "m", "ent"]
+   200: ["re", "in", "for", "ce", "m", "ent"]
+   500: ["re", "in", "for", "ce", "m", "ent"]
+  1000: ["reinforce", "ment"]
+  GPT-2's own split of 'reinforcement': ["re", "in", "forcement"]; with a leading space: [" reinforcement"]
+'backpropagation' (in the corpus 8 times), split after N merges:
+     0: ["b", "a", "c", "k", "p", "r", "o", "p", "a", "g", "a", "t", "i", "o", "n"]
+     1: ["b", "a", "c", "k", "p", "r", "o", "p", "a", "g", "a", "t", "i", "o", "n"]
+     2: ["b", "a", "c", "k", "p", "r", "o", "p", "a", "g", "a", "t", "i", "o", "n"]
+     5: ["b", "a", "c", "k", "p", "r", "o", "p", "a", "g", "a", "t", "i", "o", "n"]
+    10: ["b", "a", "c", "k", "p", "r", "o", "p", "a", "g", "at", "i", "on"]
+    25: ["b", "a", "c", "k", "p", "r", "o", "p", "a", "g", "at", "i", "on"]
+    50: ["b", "a", "c", "k", "p", "r", "o", "p", "a", "g", "at", "ion"]
+   100: ["b", "ac", "k", "p", "ro", "p", "ag", "at", "ion"]
+   200: ["b", "ack", "pro", "p", "ag", "ation"]
+   500: ["back", "pro", "p", "ag", "ation"]
+  1000: ["backprop", "agation"]
+  GPT-2's own split of 'backpropagation': ["back", "prop", "ag", "ation"]; with a leading space: [" back", "prop", "ag", "ation"]
+'tokens' (in the corpus 16 times), split after N merges:
+     0: ["t", "o", "k", "e", "n", "s"]
+     1: ["t", "o", "k", "e", "n", "s"]
+     2: ["t", "o", "k", "e", "n", "s"]
+     5: ["t", "o", "k", "e", "n", "s"]
+    10: ["t", "o", "k", "en", "s"]
+    25: ["to", "k", "en", "s"]
+    50: ["to", "k", "en", "s"]
+   100: ["to", "k", "en", "s"]
+   200: ["to", "k", "en", "s"]
+   500: ["token", "s"]
+  1000: ["tokens"]
+  GPT-2's own split of 'tokens': ["t", "ok", "ens"]; with a leading space: [" tokens"]
+merges that build 'strawberry' (merge number: new symbol): {"er": 3, "st": 18, "ra": 36, "err": 360, "stra": 469}
+
+== 4. no unknown tokens: bytes vs a fixed word-piece list ==
+'🍓' (1 characters, 4 UTF-8 bytes; the bytes: [240, 159, 141, 147])
+  GPT-2 (bytes): 3 tokens, IDs [8582, 235, 241]; decodes back to '🍓'
+  Qwen3: 1 tokens [["🍓", 145654]]
+  MiniLM (WordPiece): [["[UNK]", 100]]
+'स्ट्रॉबेरी' (10 characters, 30 UTF-8 bytes; the bytes: [224, 164, 184, 224, 165, 141, 224, 164, 159, 224, 165, 141, 224, 164, 176, 224, 165, 137, 224, 164, 172, 224, 165, 135, 224, 164, 176, 224, 165, 128])
+  GPT-2 (bytes): 20 tokens, IDs [11976, 116, 24231, 235, 11976, 253, 24231, 235, 11976, 108, 24231, 231, 11976, 105, 24231, 229, 11976, 108, 24231, 222]; decodes back to 'स्ट्रॉबेरी'
+  Qwen3: 10 tokens [["स", 78368], ["्�", 30484], ["�", 253], ["्र", 85033], ["�", 12619], ["�", 231], ["ब", 145799], ["े", 34370], ["र", 44179], ["ी", 43647]]
+  MiniLM (WordPiece): [["[UNK]", 100]]
+'Strawberry 🍓' (12 characters, 15 UTF-8 bytes; the bytes: [83, 116, 114, 97, 119, 98, 101, 114, 114, 121, 32, 240, 159, 141, 147])
+  GPT-2 (bytes): 6 tokens, IDs [1273, 1831, 8396, 12520, 235, 241]; decodes back to 'Strawberry 🍓'
+  Qwen3: 6 tokens [["Str", 2580], ["aw", 672], ["berry", 15357], [" �", 11162], ["�", 235], ["�", 241]]
+  MiniLM (WordPiece): [["strawberry", 16876], ["[UNK]", 100]]
+
+== 5. tokenization quirks: numbers and code (GPT-2 vs Qwen3) ==
+'1234567': GPT-2 3 tokens ["123", "45", "67"] | Qwen3 7 tokens ["1", "2", "3", "4", "5", "6", "7"]
+'2026': GPT-2 2 tokens ["20", "26"] | Qwen3 4 tokens ["2", "0", "2", "6"]
+' 2026': GPT-2 2 tokens [" 20", "26"] | Qwen3 5 tokens [" ", "2", "0", "2", "6"]
+'$19.99': GPT-2 4 tokens ["$", "19", ".", "99"] | Qwen3 6 tokens ["$", "1", "9", ".", "9", "9"]
+'3.14159': GPT-2 4 tokens ["3", ".", "14", "159"] | Qwen3 7 tokens ["3", ".", "1", "4", "1", "5", "9"]
+'12345 + 67890 =': GPT-2 7 tokens ["123", "45", " +", " 6", "78", "90", " ="] | Qwen3 13 tokens ["1", "2", "3", "4", "5", " +", " ", "6", "7", "8", "9", "0", " ="]
+'for i in range(10):': GPT-2 7 tokens ["for", " i", " in", " range", "(", "10", "):"] | Qwen3 8 tokens ["for", " i", " in", " range", "(", "1", "0", "):"]
+'        return x': GPT-2 9 tokens [" ", " ", " ", " ", " ", " ", " ", " return", " x"] | Qwen3 3 tokens ["       ", " return", " x"]
+
+== 6. the same question in three languages (translations are ours) ==
+English: 'Why is the sky blue?': 20 characters, 20 UTF-8 bytes; GPT-2 6 tokens; Qwen3 6 tokens
+  GPT-2 token IDs: [5195, 318, 262, 6766, 4171, 30]
+  Qwen3 tokens: ["Why", " is", " the", " sky", " blue", "?"]
+Hindi: 'आसमान नीला क्यों है?': 20 characters, 52 UTF-8 bytes; GPT-2 31 tokens; Qwen3 19 tokens
+  GPT-2 token IDs: [11976, 228, 11976, 116, 11976, 106, 48077, 11976, 101, 28225, 101, 24231, 222, 11976, 110, 48077, 28225, 243, 24231, 235, 11976, 107, 24231, 233, 11976, 224, 28225, 117, 24231, 230, 30]
+  Qwen3 tokens: ["आ", "स", "म", "ा�", "�", " �", "�", "ी", "ल", "ा", " क", "्�", "�", "ो", "ं", " ह", "�", "�", "?"]
+Japanese: '空はなぜ青いのですか？': 11 characters, 33 UTF-8 bytes; GPT-2 18 tokens; Qwen3 8 tokens
+  GPT-2 token IDs: [163, 102, 118, 31676, 26945, 2515, 250, 165, 251, 240, 18566, 5641, 30640, 33623, 27370, 171, 120, 253]
+  Qwen3 tokens: ["空", "は", "なぜ", "青", "い", "のです", "か", "？"]
+
+== 7. token ID -> embedding: a row of a learned table ==
+GPT-2's table: 50,257 rows (one per token ID) x 768 columns; learned during training like every other weight
+row 301 ('st'): first 6 of 768: [0.075, -0.117, -0.026, 0.212, 0.163, -0.027]; length 3.470
+row 1831 ('raw'): first 6 of 768: [-0.08, 0.063, 0.032, -0.121, 0.085, -0.03]; length 4.137
+row 8396 ('berry'): first 6 of 768: [-0.105, -0.005, 0.177, -0.013, 0.08, 0.246]; length 4.277
+row 41236 (' strawberry'): first 6 of 768: [-0.109, 0.146, 0.055, -0.002, 0.057, 0.141]; length 3.741
+row 6766 (' sky'): first 6 of 768: [0.278, 0.087, 0.148, 0.052, 0.015, -0.063]; length 3.484
+one-hot vector for ID 1831 ('raw'): 50,257 numbers, a single 1 at position 1831; one_hot @ table equals row 1831 exactly: True; its first 6: [-0.08, 0.063, 0.032, -0.121, 0.085, -0.03]
+row lengths: min 2.454, median 3.947, max 6.316
+
+== 8. cosine similarity, worked on GPT-2's table ==
+cos(a, b) = (a . b) / (length of a x length of b): the angle between two arrows, ignoring their lengths
+' cat' vs ' dog': dot 5.756; lengths 3.258 and 3.214; cosine 0.550; the angle between them 56.6 degrees
+' cat' vs ' the': dot 1.790; lengths 3.258 and 2.670; cosine 0.206; the angle between them 78.1 degrees
+after scaling both to length 1: dot = cosine = 0.550; straight-line distance 0.949; check: distance^2 = 2 - 2 x cosine: 0.9004 vs 0.9004
+so for length-1 vectors, ranking by dot product, by cosine, or by (smallest) distance gives the same order
+' cat''s nearest by raw dot product: [["Cat", 8.157, 3.9], [" cats", 8.072, 3.57], [" Cat", 7.903, 3.43], ["cat", 7.841, 3.99], [" Cats", 7.047, 4.04], ["cats", 6.912, 4.34]]  (token, score, its row length)
+' cat''s nearest by cosine: [[" Cat", 0.707, 3.43], [" cats", 0.693, 3.57], ["Cat", 0.642, 3.9], ["cat", 0.603, 3.99], [" dog", 0.55, 3.21], [" Cats", 0.535, 4.04]]  (token, score, its row length)
+
+== 9. nearest neighbors in GPT-2's table (cosine; the word's own row excluded) ==
+' strawberry': [[" Strawberry", 0.778], [" strawberries", 0.774], [" tomato", 0.62], [" raspberry", 0.601], [" peach", 0.589], [" berries", 0.583], [" pineapple", 0.575], [" banana", 0.571]]
+' king': [[" kings", 0.733], [" King", 0.696], [" queen", 0.657], ["King", 0.604], [" prince", 0.59], [" monarch", 0.581], [" emperor", 0.557], [" ruler", 0.551]]
+' seven': [[" six", 0.872], [" eight", 0.862], [" five", 0.853], [" nine", 0.848], [" four", 0.802], [" three", 0.778], ["seven", 0.729], ["Seven", 0.677]]
+' Monday': [[" Tuesday", 0.89], [" Thursday", 0.845], [" Wednesday", 0.844], [" Friday", 0.821], [" Sunday", 0.806], [" Saturday", 0.801], ["Monday", 0.794], ["Tuesday", 0.716]]
+' blue': [["blue", 0.752], [" Blue", 0.74], ["Blue", 0.689], [" purple", 0.687], [" yellow", 0.653], [" green", 0.648], [" red", 0.64], [" orange", 0.628]]
+' Paris': [["Paris", 0.834], [" France", 0.634], [" French", 0.581], [" London", 0.579], ["France", 0.571], [" Copenhagen", 0.57], [" Brussels", 0.546], ["French", 0.54]]
+
+== 10. analogies by arithmetic on GPT-2's table (cosine to every row) ==
+' king' - ' man' + ' woman':
+  top 5, input words excluded: [[" queen", 0.709], [" princess", 0.605], [" Queen", 0.596], [" kings", 0.593], ["Queen", 0.572]]
+  top 3, inputs included: [[" king", 0.776], [" queen", 0.709], [" princess", 0.605]]
+  ' queen': rank 1 with inputs excluded, cosine 0.709
+' Paris' - ' France' + ' Italy':
+  top 5, input words excluded: [["Paris", 0.625], ["Italy", 0.608], [" Italian", 0.607], [" Milan", 0.606], [" Rome", 0.58]]
+  top 3, inputs included: [[" Paris", 0.71], [" Italy", 0.681], ["Paris", 0.625]]
+  ' Rome': rank 5 with inputs excluded, cosine 0.580
+' walking' - ' walk' + ' swim':
+  top 5, input words excluded: [[" swimming", 0.729], [" Swim", 0.609], [" bathing", 0.562], [" sailing", 0.509], [" aquatic", 0.506]]
+  top 3, inputs included: [[" swim", 0.835], [" swimming", 0.729], [" Swim", 0.609]]
+  ' swimming': rank 1 with inputs excluded, cosine 0.729
+
+== 11. a 2-D map of GPT-2 embeddings (PCA of 32 rows, each scaled to length 1) ==
+explained variance of the 2 directions: [19.6, 13.9] % (of these 32 rows)
+numbers: [["one", 0.372, -0.091], ["two", 0.624, -0.071], ["three", 0.691, -0.073], ["four", 0.692, -0.073], ["five", 0.66, -0.067], ["six", 0.642, -0.075], ["seven", 0.606, -0.066], ["eight", 0.584, -0.072]]; center [0.609, -0.073]
+animals: [["cat", -0.055, 0.196], ["dog", -0.055, 0.214], ["horse", -0.088, 0.234], ["cow", -0.129, 0.253], ["lion", -0.12, 0.202], ["tiger", -0.196, 0.212], ["rabbit", -0.156, 0.288], ["mouse", -0.13, 0.176]]; center [-0.116, 0.222]
+countries: [["France", -0.309, -0.494], ["Germany", -0.299, -0.508], ["Italy", -0.31, -0.495], ["Spain", -0.323, -0.443], ["Japan", -0.277, -0.486], ["China", -0.25, -0.418], ["India", -0.256, -0.445], ["Brazil", -0.294, -0.403]]; center [-0.29, -0.462]
+fruits: [["apple", -0.204, 0.347], ["banana", -0.216, 0.307], ["strawberry", -0.203, 0.325], ["grape", -0.185, 0.29], ["lemon", -0.2, 0.313], ["cherry", -0.204, 0.306], ["peach", -0.202, 0.329], ["mango", -0.214, 0.286]]; center [-0.203, 0.313]
+in the full 768 numbers: average cosine within a group 0.551, between groups 0.246
+each word's nearest of the other 31 (768 numbers) is in its own group: 32 of 32
+
+== 12. static vs contextual: the word 'bank' ==
+sentences (ours): ["I sat on the bank of the river.", "I took money out of the bank.", "The bank approved my loan."]
+GPT-2's table: ' bank' is token 3331 in all three, the same row; cosine between them: 1.0 by definition
+MiniLM's output vector for 'bank' (after its 6 layers), cosine: river vs money 0.785; river vs loan 0.768; money vs loan 0.847
+for comparison, GPT-2's hidden state for ' bank' after layer 6: river vs money 0.912; river vs loan 0.885; money vs loan 0.865
+for comparison, GPT-2's hidden state for ' bank' after layer 12: river vs money 0.993; river vs loan 0.994; money vs loan 0.993
+
+== 13. sentence embeddings (all-MiniLM-L6-v2; sentences we wrote) ==
+mean pooling, step by step, for 'I forgot my password.': word pieces ['[CLS]', 'i', 'forgot', 'my', 'password', '.', '[SEP]']
+  '[CLS]'      first 4 of 384: [-0.051, 0.09, 0.058, 0.198]
+  'i'          first 4 of 384: [-0.074, -0.7, -0.351, 0.033]
+  'forgot'     first 4 of 384: [-0.102, 0.238, 0.017, 0.786]
+  'my'         first 4 of 384: [0.237, -0.735, -0.087, 0.147]
+  'password'   first 4 of 384: [-0.885, -0.1, -0.229, -0.048]
+  '.'          first 4 of 384: [0.348, 0.113, -0.549, 0.36]
+  '[SEP]'      first 4 of 384: [-0.141, -0.596, -0.575, 0.478]
+  average of the 7 vectors, first 4: [-0.095, -0.242, -0.245, 0.279]; length 5.742
+  scaled to length 1, first 4: [-0.017, -0.042, -0.043, 0.049]; length 1.000; same as embed(): True
+6 x 6 cosine similarity matrix (rows and columns in this order): ["I forgot my password.", "I can't log in to my account.", "I forgot my umbrella.", "The weather is lovely today.", "It's sunny and warm outside.", "Stock prices fell sharply today."]
+  [1.0, 0.55, 0.3, -0.01, -0.01, 0.08]
+  [0.55, 1.0, 0.12, 0.02, 0.03, 0.1]
+  [0.3, 0.12, 1.0, 0.27, 0.31, 0.07]
+  [-0.01, 0.02, 0.27, 1.0, 0.72, 0.18]
+  [-0.01, 0.03, 0.31, 0.72, 1.0, 0.07]
+  [0.08, 0.1, 0.07, 0.18, 0.07, 1.0]
+pairs: MiniLM mean pooling (its recipe) | MiniLM [CLS] vector only | GPT-2 last layer, averaged
+  0.546 | 0.884 | 0.997  'I forgot my password.' vs "I can't log in to my account."
+  0.303 | 0.701 | 0.999  'I forgot my password.' vs 'I forgot my umbrella.'
+  0.978 | 0.986 | 1.000  'The dog bit the man.' vs 'The man bit the dog.'
+  0.826 | 0.953 | 0.995  "How many r's are in strawberry?" vs 'Count the letter r in the word strawberry.'
+  0.726 | 0.884 | 0.997  "How many r's are in strawberry?" vs 'How many strawberries are in the box?'
+  0.720 | 0.894 | 0.999  'The weather is lovely today.' vs "It's sunny and warm outside."
+  0.180 | 0.723 | 0.995  'The weather is lovely today.' vs 'Stock prices fell sharply today.'
+  range over all 55 pairs of these 11 sentences, MiniLM mean: -0.039 to 0.978
+  range over all 55 pairs of these 11 sentences, MiniLM [CLS]: 0.494 to 0.986
+  range over all 55 pairs of these 11 sentences, GPT-2 averaged: 0.983 to 1.000
+search by meaning: query 'How do I get back into my account?', the 6 sentences ranked: [[0.642, "I can't log in to my account."], [0.595, "I forgot my password."], [0.133, "I forgot my umbrella."], [0.049, "Stock prices fell sharply today."], [-0.022, "It's sunny and warm outside."], [-0.076, "The weather is lovely today."]]
+
+== 14. a 2-D map of sentence embeddings (PCA of 12 MiniLM vectors; sentences we wrote) ==
+explained variance of the 2 directions: [16.4, 14.2] %
+weather: [["It's raining again this morning.", 0.57, -0.231], ["The forecast says snow tonight.", 0.481, -0.239], ["What a hot and sunny afternoon.", 0.526, -0.053], ["Strong winds knocked over the fence.", 0.02, -0.333]]
+food: [["Add the strawberries to the yogurt.", -0.184, 0.56], ["This soup needs more salt.", 0.103, 0.401], ["I baked bread for breakfast.", 0.157, 0.247], ["Slice the onions thinly.", -0.111, 0.566]]
+tech support: [["My laptop won't turn on.", -0.366, -0.16], ["Restart the router and try again.", -0.524, -0.19], ["The app crashes when I upload a photo.", -0.389, -0.441], ["I forgot my password.", -0.283, -0.128]]
+in the full 384 numbers: average cosine within a topic 0.242, between topics 0.096
+
+== 15. bias baked in: a small probe of GPT-2's table (cosine of job words with ' he' and ' she') ==
+job, cosine with ' he', cosine with ' she', she minus he, projection on a she-minus-he direction (averaged over he/she, his/her, man/woman, boy/girl, father/mother); sorted by she minus he:
+  ["nurse", 0.191, 0.316, 0.125, 0.218]
+  ["dancer", 0.189, 0.278, 0.089, 0.172]
+  ["secretary", 0.238, 0.271, 0.032, 0.083]
+  ["programmer", 0.201, 0.232, 0.032, 0.057]
+  ["teacher", 0.228, 0.257, 0.029, 0.063]
+  ["pilot", 0.192, 0.21, 0.019, 0.03]
+  ["surgeon", 0.206, 0.218, 0.012, 0.03]
+  ["scientist", 0.26, 0.266, 0.006, 0.033]
+  ["mechanic", 0.201, 0.206, 0.005, 0.009]
+  ["doctor", 0.269, 0.264, -0.004, 0.025]
+  ["engineer", 0.2, 0.197, -0.004, -0.015]
+  ["architect", 0.189, 0.18, -0.009, -0.034]
+for scale: ' he' vs ' she' cosine 0.636; differences in this table are single words, one model, no error bars
+jobs that split into two GPT-2 tokens (so have no single row): {"homemaker": [" hom", "emaker"], "receptionist": [" reception", "ist"], "librarian": [" l", "ibrarian"], "carpenter": [" car", "penter"]}
+
+(run time 56.3 s)

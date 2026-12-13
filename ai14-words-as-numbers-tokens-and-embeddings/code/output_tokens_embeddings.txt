@@ -1,0 +1,7 @@
+'strawberry': tokens ['st', 'raw', 'berry'], IDs [301, 1831, 8396]
+' strawberry': tokens [' strawberry'], IDs [41236]
+r's in each token: [0, 1, 2]
+numbers per sentence: 384
+0.55  'I forgot my password.' vs "I can't log in to my account."
+0.30  'I forgot my password.' vs 'I forgot my umbrella.'
+0.98  'The dog bit the man.' vs 'The man bit the dog.'
