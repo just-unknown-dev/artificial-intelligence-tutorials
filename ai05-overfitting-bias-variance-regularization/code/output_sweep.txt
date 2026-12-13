@@ -1,0 +1,17 @@
+degree  1   train  7.16   validation           7.9
+degree  2   train  7.10   validation           7.5
+degree  3   train  7.07   validation           7.5
+degree  4   train  5.06   validation           4.6
+degree  5   train  3.58   validation           4.7
+degree  6   train  2.78   validation           3.3
+degree  7   train  2.44   validation           4.9
+degree  8   train  2.44   validation           5.4
+degree  9   train  2.43   validation           3.9
+degree 10   train  2.13   validation          28.8
+degree 11   train  2.03   validation          78.5
+degree 12   train  1.90   validation         207.3
+degree 13   train  1.89   validation         325.3
+degree 14   train  1.77   validation      27,074.8
+degree 15   train  0.00   validation   4,965,042.9
+best on validation: degree 6
+test error, opened once: 4.2 minutes

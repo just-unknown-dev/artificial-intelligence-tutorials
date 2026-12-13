@@ -1,0 +1,4 @@
+training accuracy: 100%
+accuracy on 100 new rows: 50%
+leaky cross-validation: 79.5%   folds: 80.0%, 72.5%, 82.5%, 77.5%, 85.0%
+pipeline cross-validation: 51.0%   folds: 55.0%, 47.5%, 52.5%, 57.5%, 42.5%
