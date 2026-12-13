@@ -1,0 +1,35 @@
+== 1. server/discover: which versions and features does the server support? ==
+client sends:    {"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "ai21-client", "version": "1.0.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+server answers:  {"jsonrpc": "2.0", "id": 1, "result": {"resultType": "complete", "supportedVersions": ["2026-07-28"], "capabilities": {"tools": {}}, "instructions": "One tool: a calculator for exact arithmetic.", "_meta": {"io.modelcontextprotocol/serverInfo": {"name": "just-known-calculator", "version": "1.0.0"}}}}
+
+== 2. tools/list: what tools does it offer? ==
+client sends:    {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "ai21-client", "version": "1.0.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+server answers:  {"jsonrpc": "2.0", "id": 2, "result": {"resultType": "complete", "tools": [{"name": "calculator", "description": "Do exact arithmetic and return the result.", "inputSchema": {"type": "object", "properties": {"expression": {"type": "string", "description": "The arithmetic to do, in Python syntax, for example \"12 * (3 + 4) / 5\"."}}, "required": ["expression"]}}], "_meta": {"io.modelcontextprotocol/serverInfo": {"name": "just-known-calculator", "version": "1.0.0"}}}}
+
+== 3. tools/call: run the calculator ==
+client sends:    {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "calculator", "arguments": {"expression": "3847 * 2936"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "ai21-client", "version": "1.0.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+server answers:  {"jsonrpc": "2.0", "id": 3, "result": {"resultType": "complete", "content": [{"type": "text", "text": "11294792"}], "isError": false, "_meta": {"io.modelcontextprotocol/serverInfo": {"name": "just-known-calculator", "version": "1.0.0"}}}}
+
+== 4. tools/call that fails: the tool runs, and reports the error as a result (isError true) ==
+client sends:    {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "calculator", "arguments": {"expression": "3,847 \u00d7 2,936"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "ai21-client", "version": "1.0.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+server answers:  {"jsonrpc": "2.0", "id": 4, "result": {"resultType": "complete", "content": [{"type": "text", "text": "Error: could not evaluate '3,847 × 2,936' (invalid character '×' (U+00D7) (<unknown>, line 1)). Use digits without commas and the operators + - * / ** with parentheses."}], "isError": true, "_meta": {"io.modelcontextprotocol/serverInfo": {"name": "just-known-calculator", "version": "1.0.0"}}}}
+
+== 5. a request in the older protocol version 2025-11-25: refused, with the versions it supports ==
+client sends:    {"jsonrpc": "2.0", "id": 5, "method": "tools/list", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2025-11-25", "io.modelcontextprotocol/clientInfo": {"name": "ai21-client", "version": "1.0.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+server answers:  {"jsonrpc": "2.0", "id": 5, "error": {"code": -32022, "message": "Unsupported protocol version", "data": {"supported": ["2026-07-28"], "requested": "2025-11-25"}}}
+
+== 6. the agent loop, with its tool on the MCP server ==
+the schema the model sees is the same as for the local calculator: True
+--- step 1, the model wrote:
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "3847 * 2936"}}
+</tool_call>
+client sends:    {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "calculator", "arguments": {"expression": "3847 * 2936"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": {"name": "ai21-client", "version": "1.0.0"}, "io.modelcontextprotocol/clientCapabilities": {}}}}
+server answers:  {"jsonrpc": "2.0", "id": 6, "result": {"resultType": "complete", "content": [{"type": "text", "text": "11294792"}], "isError": false, "_meta": {"io.modelcontextprotocol/serverInfo": {"name": "just-known-calculator", "version": "1.0.0"}}}}
+--- our code ran {"name": "calculator", "arguments": {"expression": "3847 * 2936"}}
+--- result: 11294792
+--- step 2, the model wrote:
+3,847 times 2,936 equals 11,294,792.
+ANSWER: 3,847 times 2,936 equals 11,294,792. (answer after 2 steps)
+
+server exited with code 0

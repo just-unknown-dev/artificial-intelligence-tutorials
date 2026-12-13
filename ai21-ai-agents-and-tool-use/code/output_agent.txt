@@ -1,0 +1,28 @@
+TASK: What is 3,847 times 2,936?
+--- step 1, the model wrote:
+<tool_call>
+{"name": "calculator", "arguments": {"expression": "3847 * 2936"}}
+</tool_call>
+--- our code ran {"name": "calculator", "arguments": {"expression": "3847 * 2936"}}
+--- result: 11294792
+--- step 2, the model wrote:
+3,847 times 2,936 equals 11,294,792.
+ANSWER: 3,847 times 2,936 equals 11,294,792.
+(answer after 2 steps)
+
+TASK: In the Just Known AI series, what did ResNet-18 think the photo of the Summer Palace was?
+--- step 1, the model wrote:
+<tool_call>
+{"name": "search_series", "arguments": {"query": "ResNet-18 Summer Palace"}}
+</tool_call>
+--- our code ran {"name": "search_series", "arguments": {"query": "ResNet-18 Summer Palace"}}
+--- result: [AI12 S09] Let's open one up: ResNet-eighteen, from the same family as ImageNet's twenty fifteen winner, with eleven point seven million knobs. On our photo of Beijing's Summer Palace, its top guess is a bell cote, a small shelter for bells on a roof, at fifty-four percent, then palace, at thirty-one. On the flower, it has to pick from its thousand classes: honeycomb, sixty-six percent. Its first layer has sixty-four filters, each seven by seven pixels, in color. Nobody designed them; training found them. Many are edges at different angles, others are blobs of color, much like Hubel and Wiesel's cells. Eight ended up nearly blank.
+
+[AI12 S15] You can run this yourself: under thirty lines of PyTorch, in well under a minute on a laptop CPU. The code is in the description. It loads ResNet-eighteen with its ImageNet weights, prints its top five guesses for both photos, follows a photo through the stages, from two hundred twenty-four pixels across down to seven, and saves the sixty-four first-layer filters as an image. A second script has everything else in this episode, including the attack.
+
+[AI12 S08] Convolutional networks stayed small until the data and the hardware caught up. In two thousand nine, Fei-Fei Li and colleagues released ImageNet: millions of labeled photos. Its yearly competition used a thousand classes and about one point three million training images. In twenty twelve came AlexNet, from Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton. It had five convolution layers, sixty million knobs, ReLU and dropout, and it trained for five to six days on two graphics cards, as episode eleven promised. Their entry missed the right answer in its top five guesses fifteen point three percent of the time. The runner-up: twenty-six point two. Then networks got deeper, fast.
+--- step 2, the model wrote:
+[AI12 S09] The photo of the Summer Palace was thought to have a bell cote, a small shelter for bells on a roof, at fifty-four percent, then palace, at thirty-one.
+ANSWER: [AI12 S09] The photo of the Summer Palace was thought to have a bell cote, a small shelter for bells on a roof, at fifty-four percent, then palace, at thirty-one.
+(answer after 2 steps)
+
