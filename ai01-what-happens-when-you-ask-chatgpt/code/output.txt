@@ -1,0 +1,10 @@
+tokens: ['The', ' capital', ' of', ' France', ' is']
+ids:    [464, 3139, 286, 4881, 318]
+vocabulary size: 50257
+' the'       8.5%
+' now'       4.8%
+' a'         4.6%
+' France'    3.2%
+' Paris'     3.2%
+seed 1: ' now a haven for the unemployed. Most people would rather stay'
+seed 2: ' not part of Greece or of Spain. It is part of'

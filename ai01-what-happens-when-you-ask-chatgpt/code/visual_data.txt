@@ -1,0 +1,22 @@
+parameters: 124,439,808
+layers: 12 · embedding size: 768 · vocabulary: 50257 · context: 1024
+tokens 'Why is the sky blue?': [('Why', 5195), (' is', 318), (' the', 262), (' sky', 6766), (' blue', 4171), ('?', 30)]
+tokens 'The sky looks blue because sunlight': [('The', 464), (' sky', 6766), (' looks', 3073), (' blue', 4171), (' because', 780), (' sunlight', 19606)]
+tokens 'unbelievably': [('un', 403), ('bel', 6667), ('iev', 11203), ('ably', 1346)]
+tokens 'Tokenization': [('Token', 30642), ('ization', 1634)]
+tokens ' strawberry': [(' strawberry', 41236)]
+next after 'The sky looks blue because': [(' of', 28.2), (' the', 17.3), (' it', 10.6), (' we', 5.4), (' there', 4.2)]
+next after 'The sky looks blue because sunlight': [(' is', 32.1), (' has', 6.7), (' hits', 2.9), (' from', 2.6), (' doesn', 1.9)]
+next after 'The capital of France is': [(' the', 8.5), (' now', 4.8), (' a', 4.6), (' France', 3.2), (' Paris', 3.2)]
+embedding of ' sky' (first 6 of 768): [0.278, 0.087, 0.148, 0.052, 0.015, -0.063]
+tokens ' unbelievably': [(' unbelievably', 48943)]
+tokens 'Unbelievably': [('Un', 3118), ('bel', 6667), ('iev', 11203), ('ably', 1346)]
+tokens ' tokenization': [(' token', 11241), ('ization', 1634)]
+tokens ' hallucination': [(' halluc', 23251), ('ination', 1883)]
+tokens ' embeddings': [(' embed', 11525), ('d', 67), ('ings', 654)]
+tokens ' transformer': [(' transformer', 47385)]
+answer tokens: ['The', ' sky', ' looks', ' blue', ' because', ' sunlight', ' is', ' scattered', ' by', ' the', ' air', '.', ' Blue', ' light', ' has', ' a', ' shorter', ' wavelength', ',', ' so', ' it', ' sc', 'atters', ' much', ' more', ' than', ' red', ' light', '.']
+greedy: ' of the sun.\n\nThe sky is blue because of the sun.\n\nThe sky is blue because of the'
+greedy tokens: [' of', ' the', ' sun', '.', '\n', '\n', 'The', ' sky', ' is', ' blue', ' because', ' of', ' the', ' sun', '.', '\n', '\n', 'The', ' sky', ' is', ' blue', ' because', ' of', ' the']
+sampled seed 1: ' the sun makes the sky white.\n\n'
+sampled seed 2: ' people are trying to get them to open'
