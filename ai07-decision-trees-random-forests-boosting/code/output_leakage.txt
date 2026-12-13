@@ -1,0 +1,6 @@
+first question: is row_id at most 211.5?  depth 1, 2 leaves
+importance of row_id: 1.00
+test accuracy, random split: 100.0%
+same rows, new IDs: 62.9%, malignant caught: 0 of 53
+same rows, IDs shuffled: 56.6%
+without the ID column: 90.2%

@@ -1,0 +1,7 @@
+rows: 569, columns: 30, malignant: 212, benign: 357
+train: 426 rows, test: 143 rows
+model                           train   test  5-fold CV
+one decision tree              100.0%  90.2%     91.7%
+random forest, 100 trees        99.8%  94.4%     96.3%
+gradient boosting, 100 rounds  100.0%  93.7%     96.5%
+the single tree: depth 5, 18 leaves
