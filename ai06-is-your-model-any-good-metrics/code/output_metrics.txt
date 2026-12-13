@@ -1,0 +1,26 @@
+--- class_weight=None
+[[965   1]
+ [ 35 114]]
+              precision    recall  f1-score   support
+
+    not spam      0.965     0.999     0.982       966
+        spam      0.991     0.765     0.864       149
+
+    accuracy                          0.968      1115
+   macro avg      0.978     0.882     0.923      1115
+weighted avg      0.969     0.968     0.966      1115
+
+ROC-AUC: 0.985, average precision: 0.957
+--- class_weight=balanced
+[[955  11]
+ [ 14 135]]
+              precision    recall  f1-score   support
+
+    not spam      0.986     0.989     0.987       966
+        spam      0.925     0.906     0.915       149
+
+    accuracy                          0.978      1115
+   macro avg      0.955     0.947     0.951      1115
+weighted avg      0.977     0.978     0.977      1115
+
+ROC-AUC: 0.985, average precision: 0.959

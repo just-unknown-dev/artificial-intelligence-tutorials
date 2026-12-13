@@ -1,0 +1,80 @@
+0. HYPOTHETICAL screening (illustration): 10,000 people, 1% have the disease, a test that always says 'healthy'
+  always 'healthy'                     TP    0  FP    0  FN  100  TN  9900 | accuracy  99.0%  precision   0.0%  recall   0.0%  F1   0.0%
+
+1. test set: 1115 messages = 149 spam + 966 good (spam share 13.4%)
+2. confusion counts and scores on the test set (positive = spam):
+  always 'not spam'                    TP    0  FP    0  FN  149  TN   966 | accuracy  86.6%  precision   0.0%  recall   0.0%  F1   0.0%
+  always 'spam'                        TP  149  FP  966  FN    0  TN     0 | accuracy  13.4%  precision  13.4%  recall 100.0%  F1  23.6%
+  flag only the single surest message  TP    1  FP    0  FN  148  TN   966 | accuracy  86.7%  precision 100.0%  recall   0.7%  F1   1.3%
+  AI04's filter, threshold 0.5         TP  114  FP    1  FN   35  TN   965 | accuracy  96.8%  precision  99.1%  recall  76.5%  F1  86.4%
+  AI04's filter + balanced weights     TP  135  FP   11  FN   14  TN   955 | accuracy  97.8%  precision  92.5%  recall  90.6%  F1  91.5%
+3. AI04's filter at 0.5, as scikit-learn lays it out (rows = truth, columns = prediction, not spam first):
+  [[TN 965, FP 1], [FN 35, TP 114]]
+  accuracy  = (TP + TN) / all   = (114 + 965) / 1115 = 96.8%
+  precision = TP / (TP + FP)    = 114 / 115 = 99.1%   (of the flagged, how many were spam)
+  recall    = TP / (TP + FN)    = 114 / 149 = 76.5%   (of the spam, how many we caught)
+  F1        = 2PR / (P + R)     = 86.4%   (plain average of P and R: 87.8%)
+  specificity = TN / (TN + FP)  = 965 / 966 = 99.9%;  false positive rate = 0.10%
+  'always spam': precision 13.4%, recall 100% -> plain average 56.7%, F1 23.6%
+
+4. threshold sweep, AI04's filter (threshold: caught of 149, flagged of 966, precision, recall, F1):
+  0.05: caught 147, flagged 369, precision  28.5%, recall  98.7%, F1  44.2%
+  0.10: caught 144, flagged  91, precision  61.3%, recall  96.6%, F1  75.0%
+  0.15: caught 138, flagged  32, precision  81.2%, recall  92.6%, F1  86.5%
+  0.20: caught 136, flagged  17, precision  88.9%, recall  91.3%, F1  90.1%
+  0.25: caught 132, flagged  11, precision  92.3%, recall  88.6%, F1  90.4%
+  0.30: caught 130, flagged   7, precision  94.9%, recall  87.2%, F1  90.9%
+  0.35: caught 128, flagged   3, precision  97.7%, recall  85.9%, F1  91.4%
+  0.40: caught 123, flagged   2, precision  98.4%, recall  82.6%, F1  89.8%
+  0.45: caught 118, flagged   2, precision  98.3%, recall  79.2%, F1  87.7%
+  0.50: caught 114, flagged   1, precision  99.1%, recall  76.5%, F1  86.4%
+  0.55: caught 105, flagged   1, precision  99.1%, recall  70.5%, F1  82.4%
+  0.60: caught  99, flagged   1, precision  99.0%, recall  66.4%, F1  79.5%
+  0.65: caught  94, flagged   1, precision  98.9%, recall  63.1%, F1  77.0%
+  0.70: caught  80, flagged   0, precision 100.0%, recall  53.7%, F1  69.9%
+  0.75: caught  63, flagged   0, precision 100.0%, recall  42.3%, F1  59.4%
+  0.80: caught  51, flagged   0, precision 100.0%, recall  34.2%, F1  51.0%
+  0.85: caught  37, flagged   0, precision 100.0%, recall  24.8%, F1  39.8%
+  0.90: caught  21, flagged   0, precision 100.0%, recall  14.1%, F1  24.7%
+  0.95: caught   2, flagged   0, precision 100.0%, recall   1.3%, F1   2.6%
+  as JSON [threshold, caught, flagged, precision, recall, F1]:
+  [[0.05, 147, 369, 0.2849, 0.9866, 0.4421], [0.1, 144, 91, 0.6128, 0.9664, 0.75], [0.15, 138, 32, 0.8118, 0.9262, 0.8652], [0.2, 136, 17, 0.8889, 0.9128, 0.9007], [0.25, 132, 11, 0.9231, 0.8859, 0.9041], [0.3, 130, 7, 0.9489, 0.8725, 0.9091], [0.35, 128, 3, 0.9771, 0.8591, 0.9143], [0.4, 123, 2, 0.984, 0.8255, 0.8978], [0.45, 118, 2, 0.9833, 0.7919, 0.8773], [0.5, 114, 1, 0.9913, 0.7651, 0.8636], [0.55, 105, 1, 0.9906, 0.7047, 0.8235], [0.6, 99, 1, 0.99, 0.6644, 0.7952], [0.65, 94, 1, 0.9895, 0.6309, 0.7705], [0.7, 80, 0, 1.0, 0.5369, 0.6987], [0.75, 63, 0, 1.0, 0.4228, 0.5943], [0.8, 51, 0, 1.0, 0.3423, 0.51], [0.85, 37, 0, 1.0, 0.2483, 0.3978], [0.9, 21, 0, 1.0, 0.1409, 0.2471], [0.95, 2, 0, 1.0, 0.0134, 0.0265]]
+  highest probability given to any good message: 0.697; lowest given to any spam: 0.043
+5. threshold with the best F1 on 5 validation folds of the training set: 0.217 (validation F1 92.6%)
+  that threshold (0.217) on the test set TP  135  FP   14  FN   14  TN   952 | accuracy  97.5%  precision  90.6%  recall  90.6%  F1  90.6%
+
+6. ROC curve, AI04's filter: AUC 0.9854 (a coin flip scores 0.5; a perfect ranking 1.0); 90 corner points
+  points as JSON [false positive rate, true positive rate]:
+  [[0.0, 0.0], [0.0, 0.0067], [0.0, 0.0336], [0.0, 0.047], [0.0, 0.0872], [0.0, 0.1007], [0.0, 0.1544], [0.0, 0.1678], [0.0, 0.2752], [0.0, 0.2886], [0.0, 0.5436], [0.001, 0.5436], [0.001, 0.5503], [0.001, 0.5638], [0.001, 0.6913], [0.001, 0.7047], [0.001, 0.7651], [0.0021, 0.7651], [0.0021, 0.7919], [0.0021, 0.8456], [0.0021, 0.8591], [0.0031, 0.8591], [0.0031, 0.8725], [0.0083, 0.8725], [0.0083, 0.8792], [0.0093, 0.8792], [0.0093, 0.8859], [0.0114, 0.8859], [0.0114, 0.8993], [0.0124, 0.8993], [0.0124, 0.906], [0.0145, 0.906], [0.0145, 0.9128], [0.0269, 0.9128], [0.0269, 0.9195], [0.03, 0.9195], [0.03, 0.9262], [0.0342, 0.9262], [0.0342, 0.9329], [0.0373, 0.9329], [0.0373, 0.9396], [0.0487, 0.9396], [0.0507, 0.9396], [0.0549, 0.9396], [0.0569, 0.9396], [0.0673, 0.9396], [0.0673, 0.9463], [0.0683, 0.9463], [0.0683, 0.953], [0.0766, 0.953], [0.0787, 0.953], [0.089, 0.953], [0.089, 0.9597], [0.0942, 0.9597], [0.0942, 0.9664], [0.0994, 0.9664], [0.0994, 0.9732], [0.1035, 0.9732], [0.1056, 0.9732], [0.1242, 0.9732], [0.1284, 0.9732], [0.177, 0.9732], [0.1791, 0.9732], [0.1843, 0.9732], [0.1863, 0.9732], [0.2122, 0.9732], [0.2122, 0.9799], [0.2433, 0.9799], [0.2453, 0.9799], [0.3075, 0.9799], [0.3075, 0.9866], [0.4337, 0.9866], [0.4369, 0.9866], [0.4752, 0.9866], [0.4752, 0.9933], [0.4948, 0.9933], [0.4948, 1.0], [0.499, 1.0], [0.5062, 1.0], [0.5248, 1.0], [0.5269, 1.0], [0.5497, 1.0], [0.5518, 1.0], [0.6594, 1.0], [0.6615, 1.0], [0.7867, 1.0], [0.7888, 1.0], [0.9255, 1.0], [0.9275, 1.0], [1.0, 1.0]]
+  threshold 0.5: true positive rate 0.765 (114/149), false positive rate 0.0010 (1/966)
+  threshold 0.3: true positive rate 0.872 (130/149), false positive rate 0.0072 (7/966)
+  threshold 0.1: true positive rate 0.966 (144/149), false positive rate 0.0942 (91/966)
+7. all 149 x 966 = 143,934 (spam, good) pairs: spam scored higher in 141,835, tied 0, lower in 2,099 -> 0.9854 = the AUC
+
+8. PR curve, AI04's filter: average precision 0.9574; a coin flip scores the spam share, 0.134
+  points as JSON [recall, precision], one per recall level (141):
+  [[0.0, 1.0], [0.0067, 1.0], [0.0134, 1.0], [0.0201, 1.0], [0.0268, 1.0], [0.0336, 1.0], [0.047, 1.0], [0.0537, 1.0], [0.0604, 1.0], [0.0671, 1.0], [0.0738, 1.0], [0.0805, 1.0], [0.0872, 1.0], [0.1007, 1.0], [0.1074, 1.0], [0.1141, 1.0], [0.1208, 1.0], [0.1275, 1.0], [0.1342, 1.0], [0.1409, 1.0], [0.1477, 1.0], [0.1544, 1.0], [0.1678, 1.0], [0.1745, 1.0], [0.1812, 1.0], [0.1879, 1.0], [0.1946, 1.0], [0.2013, 1.0], [0.2081, 1.0], [0.2148, 1.0], [0.2215, 1.0], [0.2282, 1.0], [0.2349, 1.0], [0.2416, 1.0], [0.2483, 1.0], [0.255, 1.0], [0.2617, 1.0], [0.2685, 1.0], [0.2752, 1.0], [0.2886, 1.0], [0.2953, 1.0], [0.302, 1.0], [0.3087, 1.0], [0.3154, 1.0], [0.3221, 1.0], [0.3289, 1.0], [0.3356, 1.0], [0.3423, 1.0], [0.349, 1.0], [0.3557, 1.0], [0.3624, 1.0], [0.3691, 1.0], [0.3758, 1.0], [0.3826, 1.0], [0.3893, 1.0], [0.396, 1.0], [0.4027, 1.0], [0.4094, 1.0], [0.4161, 1.0], [0.4228, 1.0], [0.4295, 1.0], [0.4362, 1.0], [0.443, 1.0], [0.4497, 1.0], [0.4564, 1.0], [0.4631, 1.0], [0.4698, 1.0], [0.4765, 1.0], [0.4832, 1.0], [0.4899, 1.0], [0.4966, 1.0], [0.5034, 1.0], [0.5101, 1.0], [0.5168, 1.0], [0.5235, 1.0], [0.5302, 1.0], [0.5369, 1.0], [0.5436, 1.0], [0.5503, 0.988], [0.5638, 0.9882], [0.5705, 0.9884], [0.5772, 0.9885], [0.5839, 0.9886], [0.5906, 0.9888], [0.5973, 0.9889], [0.604, 0.989], [0.6107, 0.9891], [0.6174, 0.9892], [0.6242, 0.9894], [0.6309, 0.9895], [0.6376, 0.9896], [0.6443, 0.9897], [0.651, 0.9898], [0.6577, 0.9899], [0.6644, 0.99], [0.6711, 0.9901], [0.6779, 0.9902], [0.6846, 0.9903], [0.6913, 0.9904], [0.7047, 0.9906], [0.7114, 0.9907], [0.7181, 0.9907], [0.7248, 0.9908], [0.7315, 0.9909], [0.7383, 0.991], [0.745, 0.9911], [0.7517, 0.9912], [0.7584, 0.9912], [0.7651, 0.9913], [0.7785, 0.9831], [0.7919, 0.9833], [0.7987, 0.9835], [0.8054, 0.9836], [0.8121, 0.9837], [0.8188, 0.9839], [0.8255, 0.984], [0.8322, 0.9841], [0.8389, 0.9843], [0.8456, 0.9844], [0.8591, 0.9846], [0.8658, 0.9773], [0.8725, 0.9774], [0.8792, 0.9424], [0.8859, 0.9362], [0.8926, 0.9236], [0.8993, 0.9241], [0.906, 0.9184], [0.9128, 0.9067], [0.9195, 0.8405], [0.9262, 0.8263], [0.9329, 0.8081], [0.9396, 0.7955], [0.9463, 0.6845], [0.953, 0.6827], [0.9597, 0.6245], [0.9664, 0.6128], [0.9732, 0.6017], [0.9799, 0.416], [0.9866, 0.3311], [0.9933, 0.2438], [1.0, 0.2376]]
+  threshold 0.5: recall 0.765, precision 0.991
+  threshold 0.3: recall 0.872, precision 0.949
+  threshold 0.1: recall 0.966, precision 0.613
+9. WHAT-IF: every good message counted 10 times (spam share 1.5%):
+  ROC-AUC 0.9854 (was 0.9854);  average precision 0.8731 (was 0.9574)
+  threshold 0.5: caught 114, flagged 1 -> 10; precision 99.1% -> 91.9%; recall 76.5% (unchanged)
+  threshold 0.3: caught 130, flagged 7 -> 70; precision 94.9% -> 65.0%; recall 87.2% (unchanged)
+  threshold 0.1: caught 144, flagged 91 -> 910; precision 61.3% -> 13.7%; recall 96.6% (unchanged)
+
+10. default vs class_weight='balanced':
+  default : at 0.5 precision 99.1%, recall 76.5%, F1 86.4% | ROC-AUC 0.9854, AP 0.9574 | best F1 at any threshold (on the test set) 92.2% at 0.336: caught 130, flagged 3
+  balanced: at 0.5 precision 92.5%, recall 90.6%, F1 91.5% | ROC-AUC 0.9854, AP 0.9585 | best F1 at any threshold (on the test set) 92.2% at 0.665: caught 130, flagged 3
+
+11. MADE-UP deliveries, the learned line: minutes = 3.17 x km + 6.52
+  misses (predicted - actual), sorted by km:
+  [[1.2, 11.0, -0.68], [2.3, 13.0, 0.81], [3.8, 18.0, 0.56], [4.7, 21.0, 0.41], [4.8, 24.0, -2.27], [5.6, 25.0, -0.74], [5.9, 23.0, 2.21], [8.4, 33.0, 0.14], [9.5, 36.0, 0.62], [9.6, 38.0, -1.06]]
+  MAE  = average of |miss|            = 0.95 min
+  RMSE = square root of average miss^2 = 1.17 min
+  baseline 'always guess the average (24.2 min)': MAE 7.04, RMSE 8.70
+12. add one delivery (2.0 km -> 60 min, AI03's outlier); the line stays the same:
+  its miss: predicted 12.9, off by 47.1 min (squared: 2223)
+  MAE  0.95 -> 5.15 min  (x5.4)
+  RMSE 1.17 -> 14.26 min  (x12.2)
+  share of the total squared miss from that one delivery: 99.4%; share of the total absolute miss: 83.2%
