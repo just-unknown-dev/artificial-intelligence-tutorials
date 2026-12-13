@@ -1,0 +1,12 @@
+step    0  loss  661.400  w  0.000  b  0.000
+step    1  loss   37.689  w  3.170  b  0.484
+step    2  loss    9.375  w  3.843  b  0.605
+step    3  loss    8.044  w  3.983  b  0.648
+step   10  loss    7.643  w  4.000  b  0.806
+step  100  loss    4.553  w  3.761  b  2.450
+step  500  loss    1.529  w  3.300  b  5.618
+step 1000  loss    1.377  w  3.189  b  6.381
+step 2000  loss    1.373  w  3.169  b  6.514
+step 5000  loss    1.373  w  3.169  b  6.517
+gradient descent: minutes = 3.17 x km + 6.52
+scikit-learn:     minutes = 3.17 x km + 6.52
