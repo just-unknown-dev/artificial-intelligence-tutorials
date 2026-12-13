@@ -6,6 +6,8 @@ The playlist: https://www.youtube.com/playlist?list=PLWWUuGASCorw
 
 Every number in the videos is real output from this code: each episode keeps the output of the run shown on screen.
 
+Each episode also has its own branch, `ai01` to `ai23`: the repo as it stood once that episode was added, so it holds that episode and the ones before it (later episodes build on earlier ones' code). Each video's description links to its episode's folder on its branch; `main` has them all.
+
 ## The episodes
 
 ### Act I · The summit and the base camp
