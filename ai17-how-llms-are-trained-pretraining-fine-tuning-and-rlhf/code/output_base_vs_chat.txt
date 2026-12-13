@@ -1,0 +1,5 @@
+596,049,920 parameters, 60 new tokens
+BASE: ' What causes the color of the sky to change? What is the color of the sky at sunrise and sunset? What is the color of the sky at noon? What is the color of the sky at night? What is the color of the sky at dawn and dusk? What is the color of the'
+CHAT FORMAT: '<|im_start|>user\nWhy is the sky blue?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'
+596,049,920 parameters, 60 new tokens
+CHAT: "The sky appears blue because of the way light interacts with the Earth's atmosphere. Here's a simplified explanation:\n\n1. **Light Refraction**: When sunlight enters the atmosphere, it bends (refracts) as it passes through the air. This bending causes the blue light to spread out more than"
