@@ -1,0 +1,10 @@
+ResNet-18: 11,689,512 knobs, 1,000 classes
+china.jpg: bell cote 53.6%, palace 30.9%, monastery 7.8%, boathouse 2.0%, stupa 1.2%
+flower.jpg: honeycomb 66.3%, hen-of-the-woods 18.5%, stinkhorn 4.2%, mushroom 3.4%, coral fungus 1.4%
+input (3, 224, 224)
+conv1 (64, 112, 112)
+layer1 (64, 56, 56)
+layer2 (128, 28, 28)
+layer3 (256, 14, 14)
+layer4 (512, 7, 7)
+first-layer filters (64, 3, 7, 7) saved to filters.png
