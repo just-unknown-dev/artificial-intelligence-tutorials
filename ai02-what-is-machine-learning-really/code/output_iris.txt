@@ -1,0 +1,15 @@
+examples: 150
+features: sepal length (cm), sepal width (cm), petal length (cm), petal width (cm)
+labels:   setosa, versicolor, virginica
+train: 120 flowers, test: 30 flowers
+test accuracy: 28 of 30 = 93.3%
+the rules it learned:
+|--- petal width (cm) <= 0.80
+|   |--- class: setosa
+|--- petal width (cm) >  0.80
+|   |--- petal width (cm) <= 1.75
+|   |   |--- class: versicolor
+|   |--- petal width (cm) >  1.75
+|   |   |--- class: virginica
+
+new flower -> setosa

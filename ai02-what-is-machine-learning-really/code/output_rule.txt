@@ -1,0 +1,13 @@
+examples (the model sees only these):
+   1.2 km ->  11 min
+   2.3 km ->  13 min
+   3.8 km ->  18 min
+   4.7 km ->  21 min
+   4.8 km ->  24 min
+   5.6 km ->  25 min
+   5.9 km ->  23 min
+   8.4 km ->  33 min
+   9.5 km ->  36 min
+   9.6 km ->  38 min
+learned rule: minutes = 3.17 x km + 6.52
+prediction for 6.0 km: 25.5 min

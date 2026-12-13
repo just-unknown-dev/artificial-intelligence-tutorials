@@ -1,0 +1,22 @@
+data (km, minutes), sorted:
+  (1.2, 11)  (2.3, 13)  (3.8, 18)  (4.7, 21)  (4.8, 24)  (5.6, 25)  (5.9, 23)  (8.4, 33)  (9.5, 36)  (9.6, 38)
+mean minutes: 24.2
+
+knob settings -> average miss (minutes):
+  always guess the average               w= 0.00  b=24.20  ->   7.04
+  1 min per km + 10                      w= 1.00  b=10.00  ->   8.66
+  2 min per km + 10                      w= 2.00  b=10.00  ->   3.64
+  3 min per km + 8 (the hidden rule)     w= 3.00  b= 8.00  ->   1.14
+  learned: 3.17 per km + 6.52            w= 3.17  b= 6.52  ->   0.95
+
+learned line, prediction per example:
+   1.2 km: actual  11, predicted  10.3, off by  -0.7
+   2.3 km: actual  13, predicted  13.8, off by  +0.8
+   3.8 km: actual  18, predicted  18.6, off by  +0.6
+   4.7 km: actual  21, predicted  21.4, off by  +0.4
+   4.8 km: actual  24, predicted  21.7, off by  -2.3
+   5.6 km: actual  25, predicted  24.3, off by  -0.7
+   5.9 km: actual  23, predicted  25.2, off by  +2.2
+   8.4 km: actual  33, predicted  33.1, off by  +0.1
+   9.5 km: actual  36, predicted  36.6, off by  +0.6
+   9.6 km: actual  38, predicted  36.9, off by  -1.1
