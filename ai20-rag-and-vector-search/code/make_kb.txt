@@ -1,0 +1,18 @@
+series_scenes.json: the narration of AI01-AI14 (the channel's own scripts), one record per scene
+  AI01 · What Happens When You Ask ChatGPT a Question?: 18 scenes, 55 paragraphs, 1,990 words
+  AI02 · What Is Machine Learning, Really?: 18 scenes, 55 paragraphs, 2,015 words
+  AI03 · How Machines Learn: Linear Regression & Gradient Descent: 18 scenes, 47 paragraphs, 1,703 words
+  AI04 · Yes or No? Logistic Regression & Classification: 18 scenes, 41 paragraphs, 1,552 words
+  AI05 · Overfitting, Bias–Variance & Regularization: 18 scenes, 50 paragraphs, 1,709 words
+  AI06 · Is Your Model Any Good? Metrics That Matter: 18 scenes, 48 paragraphs, 1,743 words
+  AI07 · Decision Trees, Random Forests & Boosting: 18 scenes, 48 paragraphs, 1,755 words
+  AI08 · Learning Without Labels: Clustering, PCA & Nearest Neighbors: 18 scenes, 50 paragraphs, 1,749 words
+  AI09 · Neurons & Neural Networks: 18 scenes, 49 paragraphs, 1,751 words
+  AI10 · Backpropagation: How Networks Learn: 18 scenes, 48 paragraphs, 1,752 words
+  AI11 · Training Deep Networks (and Why GPUs): 18 scenes, 48 paragraphs, 1,746 words
+  AI12 · How Machines See: Convolutional Networks: 18 scenes, 40 paragraphs, 1,754 words
+  AI13 · Learning by Reward: Reinforcement Learning: 18 scenes, 38 paragraphs, 1,750 words
+  AI14 · Words as Numbers: Tokens & Embeddings: 18 scenes, 40 paragraphs, 1,810 words
+total: 252 scenes, 657 paragraphs, 24,779 words
+words per scene: min 14, median 104, max 204
+first record: {"id": "AI01 S01", "episode": "AI01", "episode_title": "What Happens When You Ask ChatGPT a Question?", "scene": "S01", "scene_title": "Cold open", "paragraphs": ["You type a question into ChatGPT. Why is the sky blue? You press Enter, and an answer starts flowing in, a few letters at a time.", "Behind that window, there's no database of ready-made answers. There's a program doing one thing, over 

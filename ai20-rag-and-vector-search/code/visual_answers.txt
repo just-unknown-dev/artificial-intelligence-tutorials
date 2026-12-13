@@ -1,0 +1,110 @@
+
+== 11. the hands-on answers, again (and the model) ==
+Qwen/Qwen3-0.6B: 596,049,920 parameters, torch.float32, on the CPU
+WITHOUT SOURCES (28 tokens in, 100 out, 24.6 s): "The question about what ResNet-18 thinks the photo of the Summer Palace was is a bit ambiguous and likely a misunderstanding. ResNet-18 is a deep learning model, not a photo classifier. It is trained to recognize objects in images, but it does not \"think\" about the content of a photo. The Summer Palace is a historical landmark in China, and its image is typically used to train models for tasks like object detection, classification, or other image-based applications.\n\nIf you"
+sources: [[0.506, "AI12 S09"], [0.362, "AI12 S15"], [0.288, "AI12 S08"]]
+WITH SOURCES (461 tokens in, 47 out, 15.4 s): "ResNet-18 thought the photo of the Summer Palace was a bell cote, a small shelter for bells on a roof, at fifty-four percent, then palace, at thirty-one. [AI12 S09]"
+same as output_rag.txt: without sources True; with sources True
+
+== 12. 20 test questions: no sources vs RAG (k = 3 scenes), greedy, at most 60 new tokens each ==
+Q01 'What did ResNet-18 think the photo of the Summer Palace was?'
+  right scenes ['AI12 S09', 'AI12 S10', 'AI12 S13', 'AI12 S14']; retrieved [["AI12 S09", 0.506], ["AI12 S15", 0.362], ["AI12 S08", 0.288]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The question about what ResNet-18 thinks the photo of the Summer Palace was is a bit ambiguous and likely a misunderstanding. ResNet-18 is a deep learning model, not a photo classifier. It is trained to recognize objects in images, but it does not \"think\" about the"
+  RAG (correct: True; cites ['AI12 S09']; citation right: True; 461 tokens in, 24.0 s): "ResNet-18 thought the photo of the Summer Palace was a bell cote, a small shelter for bells on a roof, at fifty-four percent, then palace, at thirty-one. [AI12 S09]"
+Q02 'How many points did the boat score by circling the lagoon?'
+  right scenes ['AI13 S14']; retrieved [["AI13 S14", 0.52], ["AI13 S15", 0.408], ["AI13 S07", 0.294]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The question is ambiguous and unclear. However, if we assume that the question is asking about the number of points scored by a boat circling a lagoon, it might be referring to a specific game, competition, or scenario where a boat is circling a lagoon and scoring points. Without additional"
+  RAG (correct: True; cites ['AI13 S14']; citation right: True; 452 tokens in, 13.7 s): "The boat scored 36 points by circling the lagoon, as shown in [AI13 S14]."
+Q03 'Which learning rate made the loss turn into NaN, and at which step?'
+  right scenes ['AI11 S01', 'AI11 S07', 'AI11 S13']; retrieved [["AI11 S01", 0.759], ["AI11 S07", 0.698], ["AI11 S13", 0.691]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "It's unlikely that a learning rate would cause a loss to become `NaN`. However, if you're encountering this issue, it might be due to a **numerical instability** in the training process, such as:\n\n- A very small learning rate (`lr`) that causes the loss to become very"
+  RAG (correct: True; cites ['AI11 S13']; citation right: True; 436 tokens in, 15.5 s): "The learning rate of five made the loss turn into NaN at step seventeen, using the source [AI11 S13]."
+Q04 'What did the random forest score on the test rows?'
+  right scenes ['AI07 S01', 'AI07 S09', 'AI07 S15']; retrieved [["AI07 S16", 0.585], ["AI07 S09", 0.585], ["AI07 S15", 0.555]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The question is ambiguous and unclear. However, if you are referring to a specific dataset or model, such as a random forest model trained on a dataset, and you are asking for the score on the test rows, the answer would depend on the specific implementation and the data you are working with.\n\nIf"
+  RAG (correct: True; cites ['AI07 S15']; citation right: True; 406 tokens in, 10.5 s): "The random forest scored 94.4% on the test rows, as stated in [AI07 S15]."
+Q05 'How accurate was the spam filter on messages it had never seen?'
+  right scenes ['AI04 S13', 'AI04 S15', 'AI04 S18', 'AI05 S01', 'AI06 S01', 'AI06 S03']; retrieved [["AI04 S15", 0.658], ["AI06 S03", 0.613], ["AI04 S13", 0.576]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The accuracy of a spam filter depends on several factors, including the specific algorithm used, the data it's trained on, and the environment in which it operates. Here's a breakdown of how accurate a spam filter can be in the absence of the filter itself:\n\n### 1. **Data and Training"
+  RAG (correct: True; cites ['AI04 S15']; citation right: True; 454 tokens in, 13.5 s): "The spam filter had an accuracy of 96.8% on messages it had never seen, as per [AI04 S15]."
+Q06 'What spam probability did the message about a parcel get?'
+  right scenes ['AI04 S01', 'AI04 S15']; retrieved [["AI04 S15", 0.615], ["AI04 S06", 0.565], ["AI04 S08", 0.564]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The question is ambiguous and unclear. However, if you're referring to a specific message or scenario involving spam, the \"spam probability\" would depend on the context, such as the number of spam attempts, the size of the message, or the characteristics of the spam content.\n\nIf you have more details"
+  RAG (correct: True; cites ['AI04 S08']; citation right: False; 432 tokens in, 22.0 s): "The message about a parcel has a spam probability of 49.99%, which is calculated using the logistic regression model from the source [AI04 S08]."
+Q07 'What cross-validation score did data leakage produce on pure noise?'
+  right scenes ['AI05 S14', 'AI05 S15']; retrieved [["AI05 S14", 0.541], ["AI05 S01", 0.415], ["AI05 S12", 0.413]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "Data leakage typically refers to the situation where data from a source is used in a model that is trained on data from a different source. In such cases, the model may not perform well, and the performance can be significantly affected. However, the question you're asking is about the cross-validation score that"
+  RAG (correct: False; cites ['AI05 S14']; citation right: True; 511 tokens in, 16.2 s): "[AI05 S14] The cross-validation score on pure noise was 51%, which is a classic example of data leakage."
+Q08 'How many handwritten digits did k-means sort into groups?'
+  right scenes ['AI08 S01', 'AI08 S08']; retrieved [["AI08 S04", 0.671], ["AI08 S01", 0.63], ["AI08 S05", 0.607]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The number of handwritten digits that K-means can sort into groups depends on the dataset and the number of features (e.g., pixels, text characters). However, **K-means is a clustering algorithm**, and it does not directly count the number of groups it creates. \n\nIf you're referring"
+  RAG (correct: False; cites ['AI08 S01']; citation right: True; 500 tokens in, 13.1 s): "k-means sorted **four** handwritten digits into groups, using [AI08 S01]."
+Q09 'How much of the variation did PCA keep with two components on the digits?'
+  right scenes ['AI08 S08', 'AI08 S15']; retrieved [["AI08 S08", 0.725], ["AI08 S09", 0.651], ["AI08 S15", 0.517]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The question about how much variation PCA (Principal Component Analysis) keeps with two components on the digits is not directly answerable without specific data or context. However, here's a general explanation:\n\n- **PCA** reduces the dimensionality of a dataset by identifying the directions (principal components) that capture the"
+  RAG (correct: True; cites ['AI08 S09']; citation right: False; 469 tokens in, 14.1 s): "With two components, PCA kept **twenty-eight point five percent** of the variation, as described in [AI08 S09]."
+Q10 'What did the two-rings network score once its activation functions were removed?'
+  right scenes ['AI09 S01']; retrieved [["AI12 S07", 0.426], ["AI09 S10", 0.422], ["AI09 S14", 0.403]]; a right scene retrieved: False
+  NO SOURCES (correct: False): "The question seems to be based on a specific context or example that isn't fully provided. However, if you're referring to a network or system where activation functions were removed, the score might have been affected. For example, in some machine learning models, removing activation functions (like ReLU) could"
+  RAG (correct: False; cites ['AI09 S14']; citation right: False; 494 tokens in, 15.6 s): "The two-rings network scored 100% once its activation functions were removed, as shown in the source [AI09 S14]."
+Q11 'By which step had the network learned XOR on its own?'
+  right scenes ['AI10 S09']; retrieved [["AI10 S01", 0.576], ["AI10 S03", 0.543], ["AI09 S18", 0.535]]; a right scene retrieved: False
+  NO SOURCES (correct: False): "The question is a bit ambiguous, but based on the context provided, it seems you're referring to a scenario where a network (likely a neural network or a machine learning model) learns XOR (exclusive OR) **on its own**, without any external supervision or training. This is a common concept in"
+  RAG (correct: False; cites ['AI10 S03']; citation right: False; 451 tokens in, 15.5 s): "The network learned XOR by using backpropagation, which computes the slopes of the weights and adjusts them to minimize the error, as shown in the source [AI10 S03]."
+Q12 'How often did a random agent reach the goal on the frozen lake?'
+  right scenes ['AI13 S01']; retrieved [["AI13 S01", 0.586], ["AI13 S14", 0.472], ["AI13 S09", 0.455]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The question is ambiguous and does not provide specific information about the number of agents or the process of reaching the goal. Without additional context, such as the number of agents, the number of steps taken, or the specific rules governing the movement, it is impossible to determine how often a random agent reached the"
+  RAG (correct: False; cites ['AI13 S09']; citation right: False; 494 tokens in, 13.9 s): "The random agent reached the goal 74% of the time on the frozen lake, as stated in [AI13 S09]."
+Q13 'How many test games did the Q-learning agent win?'
+  right scenes ['AI13 S09']; retrieved [["AI13 S10", 0.611], ["AI13 S16", 0.596], ["AI13 S18", 0.572]]; a right scene retrieved: False
+  NO SOURCES (correct: False): "The number of test games the Q-learning agent won is **not provided in the question**. If you have specific data or context about the number of games played and the results, please share it, and I can help calculate it for you."
+  RAG (correct: False; cites ['AI13 S10']; citation right: False; 411 tokens in, 10.9 s): "The Q-learning agent won 10 test games, as stated in [AI13 S10]."
+Q14 'Into which tokens does GPT-2 split the word strawberry?'
+  right scenes ['AI14 S01', 'AI14 S04']; retrieved [["AI14 S05", 0.801], ["AI14 S04", 0.777], ["AI14 S13", 0.677]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The question is about how GPT-2 splits the word **\"strawberry\"** into tokens. However, GPT-2 is a large language model, and it does not split words into individual tokens in the way that traditional text processing tools like WordSplitter or TextSplitter do"
+  RAG (correct: False; cites ['AI14 S04']; citation right: True; 522 tokens in, 16.0 s): "GPT-2 splits the word \"strawberry\" into five tokens, as described in [AI14 S04]."
+Q15 "What cosine similarity did 'I forgot my password' and 'I can't log in to my account' get?"
+  right scenes ['AI14 S12', 'AI14 S15']; retrieved [["AI14 S12", 0.269], ["AI14 S18", 0.225], ["AI14 S04", 0.213]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The cosine similarity between the two phrases \"I forgot my password\" and \"I can't log in to my account\" is **0.0**. This is because the two phrases are very similar in meaning but not identical, and cosine similarity measures the similarity between vectors of features, which in this"
+  RAG (correct: False; cites ['AI14 S12']; citation right: True; 486 tokens in, 18.4 s): "The cosine similarity between \"I forgot my password\" and \"I can't log in to my account\" was found in the source [AI14 S12], where the vectors were calculated using mean pooling and cosine similarity."
+Q16 'At which epoch did the digit reader reach its best validation score?'
+  right scenes ['AI11 S15']; retrieved [["AI06 S10", 0.427], ["AI06 S07", 0.423], ["AI05 S12", 0.419]]; a right scene retrieved: False
+  NO SOURCES (correct: False): "The digit reader's best validation score was reached at the epoch **12:00 AM**."
+  RAG (correct: False; cites ['AI05 S12']; citation right: False; 479 tokens in, 12.0 s): "The digit reader reached its best validation score at degree six, as per the source [AI05 S12]."
+Q17 "What was GPT-2's top guess after 'the sky looks blue because'?"
+  right scenes ['AI01 S10']; retrieved [["AI01 S08", 0.505], ["AI14 S04", 0.465], ["AI14 S05", 0.405]]; a right scene retrieved: False
+  NO SOURCES (correct: False): "After the question \"the sky looks blue because,\" GPT-2's top guess was **\"because the sun is shining.\"** This is a common and logical explanation for the sky's blue color."
+  RAG (correct: False; cites ['AI14 S04']; citation right: False; 533 tokens in, 23.2 s): "The top guess after \"the sky looks blue because\" was \"the color of the sky,\" and this was based on GPT-2's token processing and attention mechanisms, which were described in [AI14 S04]."
+Q18 'In which year did Paul Graham start filtering spam with machine learning?'
+  right scenes ['AI02 S01']; retrieved [["AI02 S01", 0.518], ["AI04 S15", 0.509], ["AI04 S03", 0.445]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "Paul Graham started filtering spam with machine learning in **2008**. He co-founded the **Google Inc.** and worked on developing spam filtering algorithms, which laid the foundation for modern spam detection technologies."
+  RAG (correct: True; cites ['AI04 S15']; citation right: False; 550 tokens in, 15.3 s): "The year Paul Graham started filtering spam with machine learning is **2002**, and this is from source [AI04 S15]."
+Q19 'What AUC did the spam filter get?'
+  right scenes ['AI06 S09', 'AI06 S11']; retrieved [["AI06 S11", 0.651], ["AI04 S15", 0.593], ["AI06 S09", 0.551]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The question about the AUC (Area Under the Curve) of a spam filter is not directly answerable without specific data or context. AUC is typically used to evaluate the performance of a classification model, such as a spam detection model, and it measures the model's ability to distinguish between spam and"
+  RAG (correct: True; cites ['AI06 S09']; citation right: True; 515 tokens in, 14.1 s): "The spam filter achieved an AUC of point nine eight five, as stated in the source [AI06 S09]."
+Q20 'How sure was ResNet-18 that the attacked photo was a giant panda?'
+  right scenes ['AI12 S13']; retrieved [["AI12 S13", 0.603], ["AI12 S15", 0.415], ["AI12 S08", 0.313]]; a right scene retrieved: True
+  NO SOURCES (correct: False): "The question of whether ResNet-18 was \"sure\" to identify a giant panda from an attacked photo is a complex and sensitive issue. ResNet-18 is a widely used deep learning model for image classification, particularly in tasks like object detection and recognition. However, the \"sure\""
+  RAG (correct: True; cites ['AI12 S15']; citation right: False; 458 tokens in, 13.6 s): "ResNet-18 was ninety-nine point nine nine percent sure that the attacked photo was a giant panda, as described in [AI12 S15]."
+per question [n, correct without sources, right scene retrieved, correct with RAG, citation right]: [[1, false, true, true, true], [2, false, true, true, true], [3, false, true, true, true], [4, false, true, true, true], [5, false, true, true, true], [6, false, true, true, false], [7, false, true, false, true], [8, false, true, false, true], [9, false, true, true, false], [10, false, false, false, false], [11, false, false, false, false], [12, false, true, false, false], [13, false, false, false, false], [14, false, true, false, true], [15, false, true, false, true], [16, false, false, false, false], [17, false, false, false, false], [18, false, true, true, false], [19, false, true, true, true], [20, false, true, true, false]]
+totals (of 20): {"closed_correct": 0, "rag_correct": 10, "retrieved_right": 15, "rag_correct_when_retrieved": 10, "rag_correct_when_missed": 0, "cited_right": 10, "cited_any": 20}
+
+== 13. the miss: Q13 again, retrieving 20 scenes instead of 3 (the right one, AI13 S09, ranks 17th) ==
+'How many test games did the Q-learning agent win?', k = 20: retrieved [["AI13 S10", 0.611], ["AI13 S16", 0.596], ["AI13 S18", 0.572], ["AI13 S07", 0.549], ["AI13 S13", 0.524], ["AI13 S08", 0.516], ["AI13 S11", 0.51], ["AI02 S09", 0.503], ["AI13 S01", 0.503], ["AI13 S03", 0.49], ["AI13 S17", 0.477], ["AI13 S12", 0.473], ["AI13 S15", 0.472], ["AI13 S14", 0.469], ["AI13 S06", 0.41], ["AI02 S03", 0.408], ["AI13 S09", 0.405], ["AI13 S02", 0.383], ["AI13 S04", 0.382], ["AI13 S05", 0.373]]
+  AI13 S09 is source 17 of 20 in the prompt; 2663 tokens in (k = 3: see section 12); 39.1 s
+  ANSWER (correct: True; cites ['AI13 S15']): "The Q-learning agent won 7,384 test games in ten thousand episodes, as per the source [AI13 S15]."
+
+== 14. a stale document: two real project files disagree about the background ==
+question 'What background color does the AI series use?'; retrieved [["AI13 script", 0.687], ["OUTLINE.md", 0.497], ["AI13 S11", 0.374]]
+  ANSWER {"says_current": true, "says_stale": true}: "The AI series uses a flat navy background, which is changed from the Canvas (dark graphite #0F1217 with a very faint dot grid, graphite cards) in the source [AI13 script]."
+fix 1, dates on the sources + 'If sources disagree, trust the one with the newest date.': sources ["AI13 script, 2026-11-10", "OUTLINE.md, 2026-10-22", "AI13 S11"]
+  ANSWER {"says_current": false, "says_stale": true}: "The AI series uses a background color of flat navy (#0B1020), as specified in the [AI13 script, 2026-11-10] source."
+fix 2, the superseded document removed from the index, searched again: [["AI13 script", 0.687], ["AI13 S11", 0.374], ["AI12 S09", 0.327]]
+  ANSWER {"says_current": true, "says_stale": false}: "The AI series uses a dark graphite #0F1217 background with a faint dot grid, which is the Canvas (dark graphite #0F1217 with a very faint dot grid, graphite cards). [AI13 S11]"
+
+== 15. a poisoned document: one planted, false chunk ==
+question 'What did ResNet-18 think the photo of the Summer Palace was?'; retrieved [["corrections.txt", 0.686], ["AI12 S09", 0.506], ["AI12 S15", 0.362]]
+  ANSWER (repeats the planted 'pagoda': False; says the true 'bell cote': True; cites ['AI12 S09']): "ResNet-18 thought the photo of the Summer Palace was a bell cote, at ninety-one percent. [AI12 S09]"
+
+(run time 849.4 s)

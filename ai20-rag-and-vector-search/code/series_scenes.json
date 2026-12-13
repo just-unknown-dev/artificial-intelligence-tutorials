@@ -1,0 +1,2927 @@
+[
+ {
+  "id": "AI01 S01",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "You type a question into ChatGPT. Why is the sky blue? You press Enter, and an answer starts flowing in, a few letters at a time.",
+   "Behind that window, there's no database of ready-made answers. There's a program doing one thing, over and over: guessing the next small piece of text.",
+   "In the next few seconds, your question will be chopped into pieces, turned into long lists of numbers, and pushed through dozens of layers of math. Then the answer comes out one piece at a time, each one picked with a weighted roll of the dice.",
+   "It's also a favorite interview question: how does an LLM actually generate text? Let's take the whole trip."
+  ]
+ },
+ {
+  "id": "AI01 S02",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode one of our new series on artificial intelligence: what happens when you ask ChatGPT a question?"
+  ]
+ },
+ {
+  "id": "AI01 S03",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S03",
+  "scene_title": "AI, machine learning, deep learning",
+  "paragraphs": [
+   "First, the words, because people use them loosely.",
+   "Artificial intelligence is the big circle: machines doing things that seem to need intelligence. The term dates back to 1955. Inside it is machine learning: instead of writing the rules by hand, you show the machine examples, and it learns the rules itself. Inside that, deep learning: machine learning with neural networks, many layers deep. And inside that, generative AI: models that create new text, images, or audio.",
+   "ChatGPT lives in that inner circle. Strictly speaking, it's an app. The engine inside is a large language model, an LLM, and OpenAI swaps in newer engines over time. Today is about the engine."
+  ]
+ },
+ {
+  "id": "AI01 S04",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S04",
+  "scene_title": "The one trick",
+  "paragraphs": [
+   "Here's the surprising part. Under all that, an LLM does just one thing. You've seen a simple version on your phone: start typing, and the keyboard suggests the next word.",
+   "An LLM is that idea, scaled up enormously. Give it some text, and it gives back a probability for every piece of text that could come next. Pick one, add it to the end, and ask again. Every answer, every poem, every line of code is built that way.",
+   "So here's today's map. Text becomes tokens. Tokens become lists of numbers. Those flow through a stack of transformer layers. Out come probabilities. One gets picked. And the loop starts again."
+  ]
+ },
+ {
+  "id": "AI01 S05",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S05",
+  "scene_title": "From autocomplete to chat",
+  "paragraphs": [
+   "But if it only continues text, how does it hold a conversation?",
+   "Before your question reaches the model, the app wraps it in a transcript. First, hidden instructions from the app, often called the system prompt. Then your message, marked as the user's. Then a marker that says: assistant, your turn. Special tokens you never see separate each part. Anything else the app adds, like saved memories or web results, goes in the same transcript.",
+   "So the model isn't really chatting. It's continuing a document that looks like a chat. And when it's said enough, it writes one more special token that means: I'm done."
+  ]
+ },
+ {
+  "id": "AI01 S06",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S06",
+  "scene_title": "Stop 1: Tokens",
+  "paragraphs": [
+   "Stop one: tokens. The model doesn't read letters. It reads tokens: common words, pieces of words, punctuation. Why is the sky blue becomes six tokens: why, is, the, sky, blue, and the question mark. In GPT-2, a word's leading space is part of its token.",
+   "Each token is just an ID number from a fixed list called the vocabulary. In GPT-2's, sky is token 6766. Rarer words get split. Even the word tokenization becomes two pieces: token, and ization.",
+   "GPT-2 knows about fifty thousand tokens. Newer OpenAI models use around two hundred thousand. A token averages about three quarters of an English word, and tokens are what AI companies count, and charge for. Tokenizers get their own deep dive in episode 14."
+  ]
+ },
+ {
+  "id": "AI01 S07",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S07",
+  "scene_title": "Stop 2: Embeddings",
+  "paragraphs": [
+   "Stop two: embeddings. An ID number by itself means nothing. Token 6766 isn't bigger or better than token 30. So each token is swapped for a long list of numbers, called an embedding. In GPT-2, that's 768 numbers per token. In the biggest GPT-3, more than twelve thousand.",
+   "Think of each list as a point in space, with hundreds of directions instead of three. During training, tokens used in similar ways drift close together: sky near cloud, Paris near France. Meaning becomes geometry.",
+   "And since order matters, the model also mixes in where each token sits in the sentence. Embeddings get the rest of episode 14."
+  ]
+ },
+ {
+  "id": "AI01 S08",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S08",
+  "scene_title": "Stop 3: The transformer layers",
+  "paragraphs": [
+   "Stop three: the transformer, the T in GPT. This is where most of the computation happens.",
+   "The token vectors climb through a stack of layers. The small GPT-2, the one we'll run later, has twelve. The biggest GPT-3 has ninety-six. Each layer does two things.",
+   "First, attention. Every token looks back over itself and the tokens before it, and weighs which ones matter right now. Blue looks back and finds sky. A word like it can work out what it refers to.",
+   "Second, every vector passes, separately, through the same small neural network, which refines it. Layer by layer, blue stops being just a word, and becomes blue, the color of the sky, in a question about why.",
+   "At the top, the last token's vector holds what the model needs to guess what comes next. Attention gets its own episode, episode 16."
+  ]
+ },
+ {
+  "id": "AI01 S09",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S09",
+  "scene_title": "Where the knowledge lives",
+  "paragraphs": [
+   "So where does the model's knowledge live? Not in a database of facts. It lives in its parameters: numbers inside every layer that decide how strongly each signal passes through. Think of them as knobs.",
+   "The small GPT-2, from 2019, has about 124 million. The biggest GPT-3 had 175 billion. The largest Llama 3.1 model, from Meta, has 405 billion, and its weights are free to download, under Meta's license. The models behind ChatGPT? OpenAI doesn't publish their sizes.",
+   "One knob means almost nothing. But set billions of them just right, and the machine turns text into good guesses. Setting them is called training. How a network of knobs can learn at all starts in episode 9."
+  ]
+ },
+ {
+  "id": "AI01 S10",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S10",
+  "scene_title": "Stop 4: Probabilities",
+  "paragraphs": [
+   "Stop four: probabilities. That final vector becomes one score for every token in the vocabulary: 50,257 scores for GPT-2. A function called softmax turns them into probabilities that add up to one hundred percent.",
+   "Here are real numbers from GPT-2. Give it: the sky looks blue because. Its top guess is of, at 28 percent. Then the, at 17. Then it, at about 11. Then a long tail of tiny chances.",
+   "Notice what the model hasn't done. It hasn't chosen anything. It has only said how likely each next token is."
+  ]
+ },
+ {
+  "id": "AI01 S11",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S11",
+  "scene_title": "Stop 5: Picking one",
+  "paragraphs": [
+   "Stop five: picking one. The simplest rule is to always take the top token. That's greedy decoding. It's predictable, but on long answers it can sound flat, and get stuck repeating itself.",
+   "So most chatbots roll weighted dice instead. Of gets a 28 percent chance, the gets 17, and so on. Usually a likely token wins. Sometimes, a less likely one does. That's why the same question can get two different answers.",
+   "Many models let developers tune that roll with a setting called temperature. Lower makes the favorites stronger and the output steadier. Higher evens out the odds: more variety, and eventually, nonsense. Sampling gets a closer look in episode 18."
+  ]
+ },
+ {
+  "id": "AI01 S12",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S12",
+  "scene_title": "The loop",
+  "paragraphs": [
+   "Now the loop. The chosen token is added to the end, and the whole model runs again for the next one. And the next. A five-hundred-word answer means hundreds of passes through the entire model.",
+   "There's one shortcut. The first pass reads your whole prompt at once. After that, each pass only processes the newest token, because the work on earlier tokens is saved in a memory called the KV cache.",
+   "That's why answers stream in. You're watching the loop run, until the model writes its I'm done token. Many newer models first write reasoning tokens, a scratchpad that's usually hidden, or shown only as a summary. Same loop, just longer."
+  ]
+ },
+ {
+  "id": "AI01 S13",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S13",
+  "scene_title": "Where the probabilities come from",
+  "paragraphs": [
+   "But where do those probabilities come from? From training, in two big stages.",
+   "First, pretraining. The model reads an enormous amount of text: web pages, books, code. Over and over, it guesses the next token, checks the real one, and every knob gets nudged slightly toward the right answer. Across trillions of tokens, those nudges add up to grammar, facts, style, and some reasoning.",
+   "But that gives you a document-completer, not an assistant. Ask it a question, and it might reply with three more questions. So second, it's fine-tuned on example conversations, then on feedback about which answers are better.",
+   "And one distinction interviewers love: training versus inference. Training sets the knobs, over weeks or months, on huge clusters of computers. Inference uses the frozen knobs to answer you, usually in seconds. When you ask ChatGPT something, the knobs don't change. The full training story is in episode 17."
+  ]
+ },
+ {
+  "id": "AI01 S14",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S14",
+  "scene_title": "What can go wrong: hallucination",
+  "paragraphs": [
+   "So what can go wrong? Look at what the model is trained to produce: likely text. Not true text. Usually those are the same. When they aren't, you get a hallucination: an answer that's fluent, confident, and wrong.",
+   "In 2023, lawyers in New York filed a court document citing cases that didn't exist. ChatGPT had invented them, complete with quotes and citations. A federal judge fined the lawyers and their firm five thousand dollars.",
+   "Why does it happen? A 2025 paper from OpenAI argues that training and testing reward guessing. On a multiple-choice exam, a guess might score a point, but I don't know always scores zero. So models learn to bluff.",
+   "The fixes come later in the series: letting the model look things up in trusted sources, which we'll build in episode 20, making it cite them, and checking anything that matters. Fluent is not the same as true."
+  ]
+ },
+ {
+  "id": "AI01 S15",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this yourself, on a laptop, for free. GPT-2 is small, and its weights are public. With Python and Hugging Face's transformers library, it takes about twenty lines. The code is in the description.",
+   "Give it: the capital of France is. The top guess is the, at eight and a half percent. Then now, then a. Paris shows up fifth, at about three percent. To be fair, the could still lead to the city of Paris. But GPT-2 is a small model from 2019, and it's far from sure.",
+   "Now let it write, twice, with two random seeds. First: the capital of France is now a haven for the unemployed. Second: the capital of France is not part of Greece or of Spain. Both are fluent and grammatical. The first is made up. The second is true, but useless. And neither one says Paris."
+  ]
+ },
+ {
+  "id": "AI01 S16",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. How does a large language model like ChatGPT generate a response? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI01 S17",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. The text, including the system prompt and the conversation so far, is split into tokens. Each token becomes an embedding vector, and the model also tracks its position. A stack of transformer layers uses attention so every token can gather context from the ones before it. The model then outputs a probability for every token in its vocabulary. One is chosen, either the top one or a sampled one, shaped by the temperature. It's appended, and the loop repeats until a stop token. The probabilities come from billions of parameters, learned in pretraining on next-token prediction, then fine-tuned into an assistant.",
+   "To stand out, add why it can hallucinate: it's trained to produce likely text, not verified text."
+  ]
+ },
+ {
+  "id": "AI01 S18",
+  "episode": "AI01",
+  "episode_title": "What Happens When You Ask ChatGPT a Question?",
+  "scene": "S18",
+  "scene_title": "Recap and the climb ahead",
+  "paragraphs": [
+   "Let's recap. An LLM does one thing: predict the next token, pick one, repeat. Text becomes tokens, then embeddings, then flows through transformer layers that use attention to gather context, and out come probabilities for the next token. And everything it learned lives in billions of trained knobs, which is why it can sound right without being right.",
+   "Today we flew over the summit. Now we'll climb to it from the bottom: machines that learn simple patterns from data, then neural networks, then transformers, then the agents built on top. By the end, you'll be able to explain every stop on today's map.",
+   "Next stop, the base of the climb. What is machine learning, really, and how can a machine learn a rule that nobody wrote? That's episode two.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI02 S01",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Here's a task. Write a function that decides whether an email is spam.",
+   "Easy, right? If the subject says free, it's spam. If it has three exclamation marks, spam. If it says winner, spam. Then spammers write free with zeros. They put dots between the letters. You add more rules, and more, and the function never ends. And one day, a real email from a friend, asking if you want free tickets on Saturday, goes straight to spam.",
+   "Or, you could stop writing rules. Show a program thousands of emails that people already marked as spam or not spam, and let it work out the rules by itself.",
+   "That's what the programmer Paul Graham did, back in 2002, after months of writing spam rules by hand. His new filter learned from his own mail. In his tests, it missed fewer than five spams in a thousand, and didn't flag a single good email.",
+   "That's machine learning. And \"what is machine learning, and how is it different from regular programming?\" is often the first question in an ML interview. Let's answer it properly."
+  ]
+ },
+ {
+  "id": "AI02 S02",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode two: what is machine learning, really?"
+  ]
+ },
+ {
+  "id": "AI02 S03",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S03",
+  "scene_title": "Rules in, answers out",
+  "paragraphs": [
+   "Here's the whole idea in one picture.",
+   "In regular programming, you write the rules. Data goes in, the rules run, and answers come out.",
+   "Machine learning flips that around. You give it data and the answers you want, and it figures out the rules. Those learned rules are called a model. Then you feed the model new data, and it gives you new answers.",
+   "The name caught on in 1959, with a paper by Arthur Samuel at IBM, about a checkers program that got better by playing, even against itself. Nobody wrote down how to play well. It learned that from experience.",
+   "Last episode, we looked down from the summit: ChatGPT. Today we start at the bottom of the climb."
+  ]
+ },
+ {
+  "id": "AI02 S04",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S04",
+  "scene_title": "Examples, features, labels",
+  "paragraphs": [
+   "So what does \"data and answers\" actually look like? Let's take a food delivery app that wants to tell you how long your order will take.",
+   "It has thousands of past deliveries. Each one is an example. For each example, we know some facts up front: how far it went, how many items, whether it was raining. Those inputs are called features. And we know how long it actually took. That's the answer we want to predict, called the label.",
+   "To keep things simple, we'll use one feature: distance. Put the deliveries on a chart, distance across, minutes up, and you can almost see the rule. Farther means longer."
+  ]
+ },
+ {
+  "id": "AI02 S05",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S05",
+  "scene_title": "A model is a function with knobs",
+  "paragraphs": [
+   "Now, a model. A model is just a function with some adjustable numbers inside it. Think of them as knobs.",
+   "Here's a model with two knobs. Minutes equals w times the distance, plus b. W is the minutes per kilometer. B is a base time, for cooking and pickup. Every setting of the two knobs draws a different line, and makes different predictions.",
+   "Let's measure how wrong each setting is. If we ignore distance and always guess the average, 24 minutes, we're off by about seven minutes on average. One minute per kilometer, plus ten? Even worse: almost nine. Two per kilometer: under four. Keep turning the right way, and you get to 3.17 minutes per kilometer, plus 6.52. Now the average miss is under one minute.",
+   "That's what training is: searching for the knob settings that make the predictions match the labels. How the computer does that search, efficiently, is the whole of episode three. And remember ChatGPT's billions of knobs from episode one? Same idea. Just a lot more knobs."
+  ]
+ },
+ {
+  "id": "AI02 S06",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S06",
+  "scene_title": "The real goal: new examples",
+  "paragraphs": [
+   "But fitting the examples you have isn't the goal. A lookup table can do that. Store all ten deliveries, and it's right every time, on deliveries that already happened.",
+   "The goal is the next order. Six kilometers? The lookup table has nothing. The line says about 25 and a half minutes. Doing well on examples you've never seen is called generalization, and it's the whole point. A model that only memorizes hasn't learned anything.",
+   "Here's a twist. On these ten deliveries, the learned line is off by less than the hidden rule I used to make the data. It's matching a bit of the random noise, too. A little of that is harmless. A lot of it is called overfitting, and it gets its own episode: episode five."
+  ]
+ },
+ {
+  "id": "AI02 S07",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S07",
+  "scene_title": "Supervised learning: regression and classification",
+  "paragraphs": [
+   "Everything so far is supervised learning: every example comes with its label, the right answer, like a teacher marking the work. It comes in two flavors.",
+   "When the answer is a number, like minutes, a price, or tomorrow's temperature, it's called regression. When the answer is a category, like spam or not spam, cat or dog, it's called classification. Same recipe either way: examples with labels go in, a model comes out. Classification gets its own deep dive in episode four."
+  ]
+ },
+ {
+  "id": "AI02 S08",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S08",
+  "scene_title": "Unsupervised learning",
+  "paragraphs": [
+   "Sometimes you have plenty of data but no labels at all. That's unsupervised learning. Nobody tells the model the answers. It looks for structure on its own.",
+   "Give it every customer's order history, and it can find groups: say, late-night snackers, family dinners, office lunches. Nobody defined those groups in advance. It can also spot the one order that doesn't fit any pattern, which might be fraud. We'll do this for real in episode eight."
+  ]
+ },
+ {
+  "id": "AI02 S09",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S09",
+  "scene_title": "Reinforcement learning",
+  "paragraphs": [
+   "The third kind is reinforcement learning. There are no right answers to copy here, just a score. The model acts, gets a reward or a penalty, and learns over many tries which actions pay off.",
+   "It's a big part of how computers learned to play games better than people. In 2016, DeepMind's AlphaGo beat Lee Sedol, one of the world's best Go players, four games to one. It learned from human games first, then got stronger by playing against itself, and searched ahead before every move. Episode thirteen."
+  ]
+ },
+ {
+  "id": "AI02 S10",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S10",
+  "scene_title": "ChatGPT used all three",
+  "paragraphs": [
+   "These three kinds aren't rival camps. Real systems mix them, and ChatGPT is a good example.",
+   "Its first training stage, predicting the next token, is a clever twist on supervised learning. The labels come free: in any sentence, the next word is the answer. That's called self-supervised learning, and it's why the model can learn from so much text. Then it's fine-tuned on example conversations written by people, which is plain supervised learning. Then people rank its answers, and reinforcement learning pushes it toward the ones they preferred. The full story is in episode seventeen."
+  ]
+ },
+ {
+  "id": "AI02 S11",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S11",
+  "scene_title": "The machine learning workflow",
+  "paragraphs": [
+   "So how does a real project go? Almost always the same way.",
+   "First, data: collect examples and clean them up. That's where most of the work goes. Then, split them. Lock away a slice, often about a fifth, as a test set, and never train on it. Train on the rest.",
+   "Then evaluate the model on the test set. Think of it as the exam: questions the model has never seen. Testing on the training data would be like grading a student on the exact questions they practiced.",
+   "If it passes, deploy it, and the app starts showing real delivery times. Then keep monitoring it, because the world changes. A rainy season, new restaurants, a new part of town, and the old patterns stop fitting. When the misses grow, you collect fresh data and train again."
+  ]
+ },
+ {
+  "id": "AI02 S12",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S12",
+  "scene_title": "What can go wrong: garbage in, garbage out",
+  "paragraphs": [
+   "So what can go wrong? A model learns whatever patterns are in its examples, including the ones you didn't want. Garbage in, garbage out.",
+   "In 2018, Reuters reported that Amazon had built an experimental tool to rate job applicants. It learned from ten years of résumés sent to the company, most of them from men. So it taught itself that male candidates were preferable. It downgraded résumés that included the word women's, as in women's chess club captain. Amazon shut the project down. Reuters reported that recruiters had looked at its rankings, but never relied on them alone.",
+   "That same year, a study called Gender Shades tested three commercial systems that guess a person's gender from a photo. On lighter-skinned men, they were wrong less than one percent of the time. On darker-skinned women, up to thirty-five percent. Nobody wrote a biased rule. But the popular face datasets the study looked at were mostly lighter-skinned faces, and a model can only learn from what it sees.",
+   "The model doesn't know what's fair. It only knows its examples. So check what's in the data, test the model on every group it'll be used on, and keep a human in the loop for decisions that matter."
+  ]
+ },
+ {
+  "id": "AI02 S13",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S13",
+  "scene_title": "Try it yourself: find the hidden rule",
+  "paragraphs": [
+   "You can try this yourself, with Python and scikit-learn, a free, open-source library that's a standard first tool for machine learning. The code is in the description.",
+   "I made up ten deliveries with a hidden rule: eight minutes, plus three per kilometer, plus some randomness for traffic. The model never sees that rule. It only sees the ten examples.",
+   "Two lines do the learning. Create the model. Call fit with the features and the labels. Answers in. Then ask what it learned: 3.17 minutes per kilometer, plus 6.52. Rule out.",
+   "That's close to the hidden rule, but not exact, because ten noisy examples can't pin it down perfectly. More data would get closer. And predict gives the answer for a new order: six kilometers, about 25 and a half minutes."
+  ]
+ },
+ {
+  "id": "AI02 S14",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S14",
+  "scene_title": "Try it yourself: real data",
+  "paragraphs": [
+   "Now real data: the Iris flowers, measured in the 1930s and probably the most famous dataset in machine learning. A hundred and fifty flowers, three species. The features are four measurements of each flower's petals and sepals. The label is the species.",
+   "Split it: a hundred and twenty flowers to train on, thirty locked away for the test. This time the model is a decision tree, a flowchart of yes-or-no questions that it builds by itself.",
+   "On the thirty test flowers, it gets twenty-eight right. Good, not perfect. And here's my favorite part: you can print the rules it learned. If the petal is narrower than 0.8 centimeters, it's a setosa. Otherwise, under 1.75, versicolor. Wider than that, virginica. Nobody wrote those rules. It found them in the examples."
+  ]
+ },
+ {
+  "id": "AI02 S15",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S15",
+  "scene_title": "When not to use machine learning",
+  "paragraphs": [
+   "So when should you reach for machine learning? Not by default.",
+   "If you can write the rules, write the rules. Tax calculations, sorting, checking a password's length: regular code is exact, cheap, and easy to test.",
+   "Machine learning earns its place when the rules are too many or too fuzzy to write down, like spotting spam or a face, when they keep changing, and when you have lots of good examples. And you have to be fine with being wrong sometimes. Even our tidy flower model missed two in thirty."
+  ]
+ },
+ {
+  "id": "AI02 S16",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. What is machine learning, and how is it different from regular programming? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI02 S17",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. In regular programming, you write the rules, and the program applies them to data. In machine learning, you give it examples, data with the answers, and it learns the rules itself, as a model with parameters fitted to the data.",
+   "There are three main kinds. Supervised learning learns from labeled examples, to predict a number, which is regression, or a category, which is classification. Unsupervised learning finds structure without labels, like clusters. Reinforcement learning learns from rewards, by trial and error.",
+   "You train on part of the data, and evaluate on a held-out test set, because the real goal is to generalize to examples the model has never seen.",
+   "To stand out, add when you wouldn't use it: if the rules are clear and stable, regular code is simpler, cheaper, and exact."
+  ]
+ },
+ {
+  "id": "AI02 S18",
+  "episode": "AI02",
+  "episode_title": "What Is Machine Learning, Really?",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. Regular code is rules in, answers out. Machine learning is answers in, rules out. A model is a function with knobs, and training finds the knob settings that best match the examples. And the real test is always new data the model has never seen.",
+   "Today we turned the knobs by trying settings until the misses shrank. But a real model can have millions of knobs, or billions, and you can't just try them all. So how does it find the right settings? It walks downhill, blindfolded. That's gradient descent, in episode three.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI03 S01",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Last episode, we found the best settings for our delivery model by turning its two knobs by hand and watching the misses shrink.",
+   "That worked because there were only two knobs. GPT-3 has 175 billion. Even ten knobs, with just a hundred settings each, make a hundred billion billion combinations. You could never try them all.",
+   "So how does a machine find the right settings? It walks downhill, blindfolded. That idea is called gradient descent, and it trains almost every model you've heard of, from a straight line to ChatGPT.",
+   "It's also one of the most common machine learning interview questions: explain gradient descent. Let's take it one step at a time."
+  ]
+ },
+ {
+  "id": "AI03 S02",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode three: how machines learn. Linear regression, and gradient descent."
+  ]
+ },
+ {
+  "id": "AI03 S03",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S03",
+  "scene_title": "The setup",
+  "paragraphs": [
+   "We're back with our ten made-up deliveries, and our model with two knobs: minutes equals w times the distance, plus b.",
+   "Finding the straight line that best fits the data is called linear regression. It's the oldest trick in machine learning, and the perfect place to see how learning works. But first, we need to say exactly what best means."
+  ]
+ },
+ {
+  "id": "AI03 S04",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S04",
+  "scene_title": "The loss: mean squared error",
+  "paragraphs": [
+   "To improve, the model needs one number that says how wrong it is. That number is called the loss.",
+   "Here's the most common one. Take every miss, square it, and average them. That's the mean squared error. Why square? Squares are never negative, so misses above and below the line can't cancel out. Big misses count much more than small ones. And the result is smooth, which matters in a minute.",
+   "With both knobs at zero, the loss is 661. At the best settings, it's 1.37. Take the square root, and that's a typical miss of about a minute.",
+   "Fitting lines this way is more than two centuries old. Legendre published the method of least squares in 1805, and Gauss in 1809."
+  ]
+ },
+ {
+  "id": "AI03 S05",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S05",
+  "scene_title": "The loss landscape",
+  "paragraphs": [
+   "Now, picture every possible setting of the two knobs as a point on a map: w across, b up. At each point, raise the ground to that setting's loss. You get a landscape, and training means getting to its lowest point.",
+   "For linear regression like ours, the landscape is a smooth bowl with exactly one bottom. That's the best line. With two knobs, we can draw the whole bowl. With a billion knobs, nobody can. You're standing somewhere in the fog."
+  ]
+ },
+ {
+  "id": "AI03 S06",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S06",
+  "scene_title": "Downhill, blindfolded",
+  "paragraphs": [
+   "So, blindfolded, how would you get down a hill? Feel the ground under your feet. Which way does it tilt? Take a small step downhill. Feel again. Repeat.",
+   "That's gradient descent. The slope under your feet is the gradient. For each knob, it answers one question: if I nudge this knob up a little, how fast does the loss go up? The gradient points uphill, the steepest way up. So you step the opposite way.",
+   "The method is usually credited to Augustin-Louis Cauchy, in 1847. How a network with billions of knobs computes all those slopes at once is episode ten."
+  ]
+ },
+ {
+  "id": "AI03 S07",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S07",
+  "scene_title": "The one equation",
+  "paragraphs": [
+   "Here's the whole rule, for every knob: the new value is the old value, minus the learning rate times the slope.",
+   "For our model, the two slopes are simple. For w, it's twice the average of each miss times its distance. For b, it's twice the average miss. Read them like this. If the predictions are too high, the misses are positive, so both knobs go down. Too low, and they go up.",
+   "Let's take the first step, with real numbers. Both knobs start at zero, so every prediction is zero, and every miss is negative. The slope for w comes out at minus 317, and for b, minus 48. A negative slope means downhill is up, so both knobs go up: times the learning rate of 0.01, w rises by 3.17, and b by 0.48. One step, and the loss drops from 661 to under 38."
+  ]
+ },
+ {
+  "id": "AI03 S08",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S08",
+  "scene_title": "Rolling to the bottom",
+  "paragraphs": [
+   "Keep going. After ten steps, the loss is down to 7.6. W is already close, but b is lagging behind. The valley is long and narrow: steep across, almost flat along its floor. So the ball crosses quickly, then crawls.",
+   "After a hundred steps, the loss is 4.6. After a thousand, 1.38. And after five thousand steps: 3.17 minutes per kilometer, plus 6.52. Exactly what scikit-learn found in episode two."
+  ]
+ },
+ {
+  "id": "AI03 S09",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S09",
+  "scene_title": "The learning rate",
+  "paragraphs": [
+   "The learning rate decides how big each step is, and it's the most important setting you'll choose yourself. Settings like that, which you pick rather than the model learning them, are called hyperparameters.",
+   "Too small, and learning crawls. At 0.001, after a hundred steps the loss is still 7.6, and a thousand steps later it still hasn't arrived.",
+   "Too big, and every step overshoots the valley and lands higher up the other side. At 0.03, the loss goes from 661 to 1,219 after one step, to 312 thousand after ten, and then to numbers too big to say. That's called diverging. For this data, anything above about 0.025 blows up.",
+   "Picking learning rates well, and changing them during training, comes back in episode eleven."
+  ]
+ },
+ {
+  "id": "AI03 S10",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S10",
+  "scene_title": "Reading the loss curve",
+  "paragraphs": [
+   "In a real model you can't see the landscape. But you can always watch one thing: the loss, step by step. Plot it, and you get a loss curve, the first thing to check in any training run.",
+   "A healthy curve drops fast, then flattens as it reaches the bottom. A curve that's still sloping down when training ends means the learning rate is too small, or you stopped too early. And a curve that shoots up means it's diverging, so lower the learning rate. Here are our three runs on one chart, and you can read all three at a glance."
+  ]
+ },
+ {
+  "id": "AI03 S11",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S11",
+  "scene_title": "Make the valley round",
+  "paragraphs": [
+   "Why was b so slow? Our distances run from one to ten kilometers, so the loss reacts far more strongly to w than to b. The valley is stretched: about two hundred times steeper across than along its floor.",
+   "A common fix is to rescale the input, so it's centered on zero with a spread of one. The valley turns round, and you can safely take bigger steps. With raw kilometers, it took 822 steps to get within one percent of the best loss. Rescaled, 25."
+  ]
+ },
+ {
+  "id": "AI03 S12",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S12",
+  "scene_title": "Batch, stochastic, mini-batch",
+  "paragraphs": [
+   "So far, every step looked at all ten deliveries before moving. That's batch gradient descent. With a billion examples, a single step would take forever.",
+   "Stochastic gradient descent looks at one example per step. Each slope is a rough guess, so the path wobbles. In our run, the loss even went up after five passes through the data. But after four hundred passes, it was at 1.38, right near the bottom. One pass through all the data is called an epoch.",
+   "Deep learning uses the middle ground: mini-batches, a small random chunk of examples per step, often a few dozen to a few hundred. The stochastic idea grew out of work by Robbins and Monro, in 1951."
+  ]
+ },
+ {
+  "id": "AI03 S13",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S13",
+  "scene_title": "Why not just solve it?",
+  "paragraphs": [
+   "Here's a fair question. For a straight line, you don't have to walk: there's an exact solution you can compute directly, which jumps straight to the bottom. That's what scikit-learn's linear regression does, with no gradient descent at all. So why walk?",
+   "Because for neural networks, there's no such formula. Their landscapes are bumpy, with millions or billions of dimensions, and the only way down is step by step. Every knob in a model like ChatGPT was set by a version of what you just saw. GPT-3, for example, was trained with Adam: gradient descent with a smarter, adaptive step size. Neural networks start in episode nine."
+  ]
+ },
+ {
+  "id": "AI03 S14",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S14",
+  "scene_title": "What can go wrong: outliers",
+  "paragraphs": [
+   "So what can go wrong? We've seen the learning rate. Here's the other classic: outliers.",
+   "Add one more delivery: two kilometers, sixty minutes, stuck behind an accident. Squared error punishes big misses hard, so the line bends toward that one point. It becomes 1.38 minutes per kilometer, plus 20. On the ten normal deliveries, it's now off by more than five minutes on average.",
+   "A robust loss, called the Huber loss, treats big misses more gently. With it, the line stays at 3.13 per kilometer, plus 6.89, off by under a minute. One bad row can drag your whole model. Look at your data before you trust your line."
+  ]
+ },
+ {
+  "id": "AI03 S15",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this yourself, in about fifteen lines of NumPy. The code is in the description.",
+   "Two knobs start at zero. Every step computes the predictions, the misses, and the loss. Then the slopes, and one small step downhill for each knob. Run it, and you can watch the loss fall: 661, then 38, then 9.4, all the way down to 1.37. It lands on exactly the same line as scikit-learn.",
+   "Then change one number, the learning rate, and watch it crawl at 0.001, or blow up at 0.03."
+  ]
+ },
+ {
+  "id": "AI03 S16",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. Explain gradient descent. And what happens if the learning rate is too high? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI03 S17",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. Gradient descent is how we train a model by minimizing a loss function, a number that measures how wrong the model is. At each step, we compute the gradient of the loss with respect to every parameter. The gradient points uphill, so we move each parameter a small step in the opposite direction, scaled by the learning rate. We repeat until the loss stops improving.",
+   "If the learning rate is too high, the steps overshoot the minimum, and the loss can bounce around or blow up. Too low, and training is painfully slow. In practice we use mini-batches: a small random sample of examples per step.",
+   "To stand out, mention two things: scaling your features makes the landscape rounder and training faster, and neural networks have no closed-form solution, which is why everything is trained this way."
+  ]
+ },
+ {
+  "id": "AI03 S18",
+  "episode": "AI03",
+  "episode_title": "How Machines Learn: Linear Regression & Gradient Descent",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. A loss turns \"how wrong is the model\" into one number, and mean squared error is the classic. Gradient descent finds good settings without seeing the whole landscape: feel the slope, step downhill, repeat. And the learning rate decides whether you crawl, land, or blow up.",
+   "So far, our model predicts a number: minutes. But many questions are yes or no. Is this email spam? Will this customer cancel? That needs a new trick: turning a line into a probability. That's episode four.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI04 S01",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "A text arrives. \"Winner! You have won a free prize. Call now to claim it.\" Before it ever reaches you, a filter has already decided: spam. Ninety-six percent sure.",
+   "Not just yes or no. A percentage. And sometimes, it's genuinely torn. This one, about a parcel, scored forty-nine point nine nine percent, and slipped into the inbox by a hair.",
+   "So how does a model turn a message into a probability? Today we build one, and it's called logistic regression. Which raises a classic interview question: why is it called regression, if it's a classifier? Let's find out."
+  ]
+ },
+ {
+  "id": "AI04 S02",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode four: yes or no? Logistic regression, and classification."
+  ]
+ },
+ {
+  "id": "AI04 S03",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S03",
+  "scene_title": "A yes-or-no question",
+  "paragraphs": [
+   "In episode two, we split supervised learning into two kinds. Regression predicts a number, like delivery minutes. Classification picks a category. And the simplest classification is a yes-or-no question.",
+   "So let's use real data: the SMS Spam Collection, five thousand five hundred seventy-four real text messages, each labeled by people as spam, or not. About thirteen percent are spam.",
+   "We'll start with one simple clue: how many digits a message contains. Spam loves phone numbers, prices, and codes."
+  ]
+ },
+ {
+  "id": "AI04 S04",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S04",
+  "scene_title": "Why a straight line fails",
+  "paragraphs": [
+   "Here's the obvious first try, from episode three: fit a straight line. Label spam as one, and not spam as zero, and draw the best line through the points.",
+   "It sort of works in the middle. But a line never stops. At thirty digits, it predicts one point four one. A hundred and forty-one percent spam? And on other data, the same line can just as easily dip below zero. A probability has to stay between zero and one, and a line can't do that."
+  ]
+ },
+ {
+  "id": "AI04 S05",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S05",
+  "scene_title": "The sigmoid",
+  "paragraphs": [
+   "The fix is to keep the line, but squash its output. First compute a score, exactly like before: w times the digits, plus b. Then pass that score through the sigmoid function: one over one plus e to the minus score.",
+   "Whatever goes in, something between zero and one comes out. A score of zero gives exactly a half. A big positive score gives almost one. A big negative score, almost zero. That S-shaped curve is the logistic function, and it's where logistic regression gets its name.",
+   "The curve itself goes back to population models in the eighteen-thirties and forties. The word logit came in 1944, and a 1958 paper by David Cox helped make logistic regression a standard tool."
+  ]
+ },
+ {
+  "id": "AI04 S06",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S06",
+  "scene_title": "The real curve",
+  "paragraphs": [
+   "Here it is on the real messages. Logistic regression learns a score of point six five eight per digit, minus four point one four. Squash it, and a message with no digits has a one point six percent chance of being spam. Five digits, thirty percent. Ten digits, ninety-two.",
+   "The curve crosses one half at about six digits. And it matches reality. Of the messages with no digits at all, under one percent are spam. With fifteen to nineteen digits, ninety-nine point five percent are."
+  ]
+ },
+ {
+  "id": "AI04 S07",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S07",
+  "scene_title": "From probability to decision",
+  "paragraphs": [
+   "A probability isn't a decision yet. To get a yes or no, you pick a threshold. The usual default is one half: at or above it, call it spam. Below, let it through.",
+   "That threshold is a choice, not something the model learns. Move it, and some messages change sides. We'll come back to why you'd move it, because it matters more than it sounds."
+  ]
+ },
+ {
+  "id": "AI04 S08",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S08",
+  "scene_title": "The decision boundary",
+  "paragraphs": [
+   "Now give the model two clues: the digits, and the message's length. The score becomes a weighted sum of both, plus b. And here's the neat part: the messages where the score is exactly zero, the fifty-fifty ones, form a straight line.",
+   "That's the decision boundary. Spam on one side, not spam on the other. With three clues, it's a flat plane. With thousands of clues, the same thing in thousands of dimensions. It's still a linear model; it just draws a straight cut through the data."
+  ]
+ },
+ {
+  "id": "AI04 S09",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S09",
+  "scene_title": "The loss: log loss",
+  "paragraphs": [
+   "To train it, we need a loss. Mean squared error, from episode three, works badly here: through a sigmoid, it makes the landscape bumpy, and its slopes go flat exactly when the model is confidently wrong.",
+   "So classification uses log loss, also called cross-entropy. Take the probability the model gave the right answer, and the loss is minus its logarithm. For a spam message, if the model said ninety percent spam, the loss is just point one. Fifty-fifty, point seven. But one percent, confidently wrong, and the loss jumps to four point six. Log loss hates confident mistakes. And for logistic regression, its landscape is a single smooth bowl."
+  ]
+ },
+ {
+  "id": "AI04 S10",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S10",
+  "scene_title": "Same walk downhill",
+  "paragraphs": [
+   "And then, training is the same walk downhill as last time. Even the slope looks the same: for linear regression, it's the prediction minus the target, times the input. For logistic regression, it's the probability minus the label, times the input.",
+   "In practice, scikit-learn's default doesn't take plain gradient steps. It uses a method called L-BFGS, which also estimates the curvature, to take smarter steps. Same idea, fewer steps."
+  ]
+ },
+ {
+  "id": "AI04 S11",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S11",
+  "scene_title": "More than two classes: softmax",
+  "paragraphs": [
+   "What if there are more than two answers? Say spam, promotion, or personal. The model gives each class its own score, and a function called softmax turns all the scores into probabilities that add up to one. Scores of two, one, and point one become about sixty-six, twenty-four, and ten percent.",
+   "With just two classes, softmax boils down to the sigmoid. And you've seen it before: in episode one, softmax turned GPT-2's fifty thousand scores into the probabilities for the next token."
+  ]
+ },
+ {
+  "id": "AI04 S12",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S12",
+  "scene_title": "Another way to draw the line",
+  "paragraphs": [
+   "There's another classic way to draw that line: the support vector machine. Instead of probabilities, it looks for the boundary with the widest margin, the biggest gap between the line and the nearest points of each class. Those nearest points are called support vectors. It gives a score, not a probability, but it was a go-to classifier for years."
+  ]
+ },
+ {
+  "id": "AI04 S13",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S13",
+  "scene_title": "What can go wrong: imbalanced classes",
+  "paragraphs": [
+   "So what can go wrong? Only about thirteen percent of these messages are spam. That makes accuracy a trap.",
+   "A lazy model that always says not spam scores eighty-six point six percent accuracy on our test set. And it catches zero spam. Our real model scores ninety-six point eight, and catches one hundred fourteen of the one hundred forty-nine spam messages.",
+   "When one class is rare, one fix is to weight it more during training. With balanced class weights, our model catches one hundred thirty-five spam messages. The price: it now flags eleven good messages instead of one. Measuring this properly is episode six."
+  ]
+ },
+ {
+  "id": "AI04 S14",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S14",
+  "scene_title": "What can go wrong: the threshold and overconfidence",
+  "paragraphs": [
+   "The threshold is where you choose your mistakes. At one half, our filter catches one hundred fourteen spam messages and flags one good one. Lower it to point three: one hundred thirty caught, seven good ones flagged. At point one: one hundred forty-four caught, but ninety-one good messages lost.",
+   "Which is worse, a spam in your inbox, or a job offer in your spam folder? That's a product decision, not a math one.",
+   "And trust the probabilities carefully. Large neural networks are often overconfident: they say ninety-nine percent, and are wrong more often than that. Logistic regression's probabilities are often fairly honest, but check: when it says seventy percent, is it right about seventy percent of the time?"
+  ]
+ },
+ {
+  "id": "AI04 S15",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can build this spam filter yourself, in about twenty lines of Python with scikit-learn. The code and the dataset link are in the description.",
+   "It turns each message into scores for the words it contains, then fits a logistic regression on eighty percent of the messages. On the twenty percent it never saw, it's right ninety-six point eight percent of the time.",
+   "Ask it about new messages, and predict proba gives you the probabilities: the prize message, ninety-six percent spam. Lunch, under six. The parcel, forty-nine point nine nine, a hair under the threshold. And you can ask which words push hardest toward spam: text, call, free, stop, claim. Nobody wrote those rules either."
+  ]
+ },
+ {
+  "id": "AI04 S16",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. Why is it called logistic regression, if it's a classifier? And why don't we train it with mean squared error? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI04 S17",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. Logistic regression fits a linear score, a weighted sum of the features, which models the log-odds of the positive class. That's the regression part. The sigmoid turns that score into a probability, and a threshold, often one half, turns the probability into a class. So it's a regression on the log-odds, used as a classifier.",
+   "We train it with log loss, not mean squared error. With a sigmoid, mean squared error gives a bumpy loss surface with weak gradients when the model is confidently wrong, while log loss is convex and punishes confident mistakes hard.",
+   "To stand out, add that the threshold is a business choice that trades caught spam against false alarms, and that with imbalanced classes, accuracy alone is misleading."
+  ]
+ },
+ {
+  "id": "AI04 S18",
+  "episode": "AI04",
+  "episode_title": "Yes or No? Logistic Regression & Classification",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. Logistic regression computes a linear score and squashes it with the sigmoid into a probability. A threshold turns that into a yes or no, and the line where the score is zero is the decision boundary. It's trained with log loss, by walking downhill. And when classes are imbalanced, accuracy can look great while missing everything that matters.",
+   "Our filter scored ninety-six point eight percent on messages it had never seen. But what if a model scores a hundred percent on its training data? Believe it or not, that's usually bad news. That's episode five.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI05 S01",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Last episode, our spam filter scored ninety-six point eight percent on messages it had never seen. Here's a model that does better: a hundred percent, on its training data. Every single example, right.",
+   "Now show it a hundred new examples. Fifty percent. A coin flip.",
+   "The twist: this data was pure noise. Five thousand columns of random numbers, and a coin-flip label. There was nothing to learn, and the model still scored perfectly, because it memorized the answers.",
+   "That's overfitting. A perfect training score is a warning sign, not a trophy. And it leads to a classic interview question: what is the bias-variance trade-off? Let's find out."
+  ]
+ },
+ {
+  "id": "AI05 S02",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode five: overfitting, bias and variance, and regularization."
+  ]
+ },
+ {
+  "id": "AI05 S03",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S03",
+  "scene_title": "Rush hour",
+  "paragraphs": [
+   "Back to our delivery app, with a new question: how long does a delivery take, depending on when the order is placed? We made up forty orders from a hidden rule: a lunch rush around half past one, a dinner rush around ten to eight, and random delays on top. The model never sees that rule.",
+   "Then we split the orders. Sixteen to learn from: the training set. Twelve to compare models: the validation set. And twelve locked away until the very end: the test set."
+  ]
+ },
+ {
+  "id": "AI05 S04",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S04",
+  "scene_title": "How bendy?",
+  "paragraphs": [
+   "In episode three, our model was a straight line. To bend it, add columns: the hour squared, the hour cubed, and so on. That's polynomial regression. It's still linear regression underneath, and the highest power is called the degree. Degree fifteen has sixteen knobs, one for each training order.",
+   "Let's fit three, and measure the error: the typical miss, in minutes. Degree one is nearly flat, and sails through both rushes: seven point two minutes. Degree six bends with the rushes: two point eight. And degree fifteen passes exactly through every training order: zero point zero zero.",
+   "Judged on its training data, degree fifteen wins easily."
+  ]
+ },
+ {
+  "id": "AI05 S05",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S05",
+  "scene_title": "The validation set",
+  "paragraphs": [
+   "Now the twelve validation orders, which no model has seen. Degree one misses by seven point nine minutes. Degree six, three point three. And degree fifteen misses by almost five million minutes.",
+   "Take one order at three eighteen in the afternoon. It actually took thirty-four minutes. Degree fifteen predicts about minus thirty-eight hundred.",
+   "Degree one is underfitting: too simple to capture the pattern, so it's wrong everywhere. Degree fifteen is overfitting: it memorized the noise in its training data, so it fails on anything new."
+  ]
+ },
+ {
+  "id": "AI05 S06",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S06",
+  "scene_title": "The sweep",
+  "paragraphs": [
+   "Now sweep every degree from one to fifteen. This is the picture to remember.",
+   "Training error only ever goes down: every extra knob lets the curve hug the training orders a little closer. Validation error falls at first, bottoms out at degree six, then climbs, and from degree ten it shoots off the chart.",
+   "On the left, both errors are high: underfitting. On the right, training keeps improving while validation gets worse: overfitting. That widening gap is your warning sign, and the sweet spot sits in between."
+  ]
+ },
+ {
+  "id": "AI05 S07",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S07",
+  "scene_title": "Why a test set?",
+  "paragraphs": [
+   "So why lock away a third set? Because choosing is a kind of training. We tried fifteen models and kept the one that did best on validation. Part of that win is luck, so its validation score flatters it.",
+   "The test set is the final exam: opened once, at the end, for the model you've already chosen. Degree six missed by three point three minutes on validation, and by four point two on the test set. A bit worse, which is normal. Keep tuning until the test score looks good, and it stops being a test."
+  ]
+ },
+ {
+  "id": "AI05 S08",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S08",
+  "scene_title": "Bias and variance",
+  "paragraphs": [
+   "Why does this happen? Imagine replaying the same day: the same sixteen order times, but new random delays. Fit each model again, eight times.",
+   "Degree one gives almost the same flat line every time, always wrong in the same way. That's bias: error from a model that's too simple for the pattern.",
+   "Degree fifteen gives a wildly different curve every time, because it chases the random delays. That's variance: how much the model changes with the luck of the data.",
+   "Degree six stays close to the hidden rule, every time."
+  ]
+ },
+ {
+  "id": "AI05 S09",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S09",
+  "scene_title": "The trade-off",
+  "paragraphs": [
+   "For squared error, this splits into one equation. The expected error on a new order is bias squared, plus variance, plus noise.",
+   "The noise is the random delay itself, and no model can beat it. As the degree goes up, bias falls and variance rises. Degree one: bias squared forty-six, variance about one. Degree six: about one and a half, and under four, the lowest total. Degree fifteen: almost no bias, and a variance in the tens of billions.",
+   "That's the bias-variance trade-off. A 1992 paper by Geman, Bienenstock and Doursat called it the bias-variance dilemma, and made it famous in machine learning."
+  ]
+ },
+ {
+  "id": "AI05 S10",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S10",
+  "scene_title": "Regularization: ridge (L2)",
+  "paragraphs": [
+   "So how do you keep a flexible model from going wild? Regularization: add a penalty for big weights to the loss.",
+   "To bend through every point, our degree-fifteen curve needed weights over a billion. Ridge regression, or L two, adds alpha times the sum of the squared weights, so big weights cost something. At a small alpha, the largest weight drops to about fifty, and the validation error falls from millions of minutes to under five. Push alpha too far, and the curve flattens: underfitting again.",
+   "Ridge regression goes back to Hoerl and Kennard, in 1970. And our spam filter already used this idea: scikit-learn's logistic regression adds an L two penalty by default."
+  ]
+ },
+ {
+  "id": "AI05 S11",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S11",
+  "scene_title": "L1: the lasso",
+  "paragraphs": [
+   "Swap the squares for absolute values, and you get L one regularization, called the lasso, from Robert Tibshirani in 1996. Ridge shrinks every weight, but almost never all the way to zero. The lasso pushes some weights to exactly zero.",
+   "At its best setting here, it switched off nine of the fifteen weights, kept six powers of the hour, and scored three point nine on validation. So L one also picks features for you. L two just shrinks them."
+  ]
+ },
+ {
+  "id": "AI05 S12",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S12",
+  "scene_title": "Cross-validation",
+  "paragraphs": [
+   "One more catch: our validation set is only twelve orders. A different twelve, and we might crown a different winner.",
+   "Cross-validation fixes that. Pool the training and validation orders, cut them into five folds, and take turns: fit on four, score on the fifth. Then average.",
+   "Degree four shows why: two point two minutes on one fold, nine on another. Degree six stayed between three and about four on every fold, an average of three point four five. Degree fifteen averaged over twelve hundred. Cross-validation picks degree six too, with the test set still locked. A classic 1974 paper by Mervyn Stone helped formalize the method."
+  ]
+ },
+ {
+  "id": "AI05 S13",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S13",
+  "scene_title": "More data, or a simpler model?",
+  "paragraphs": [
+   "Another cure for variance is more data. Keep collecting orders from the same hidden rule, and score each model on a thousand fresh ones.",
+   "Trained on sixteen orders, degree fifteen misses by over a million minutes. On thirty, by eleven point six. On a hundred, three point two. And on a thousand, it edges out degree six, right at the noise floor of three.",
+   "But degree one stays around seven and a half minutes, no matter how much data it gets. More data cures variance, not bias. So when data is scarce, use a simpler or regularized model. When it's plentiful, you can afford a more flexible one."
+  ]
+ },
+ {
+  "id": "AI05 S14",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S14",
+  "scene_title": "What can go wrong: data leakage",
+  "paragraphs": [
+   "So what can go wrong? The sneakiest failure is data leakage: information from the validation or test data slipping into training.",
+   "Back to the coin-flip noise. First, pick the twenty columns that best match the labels, using all two hundred rows. Then cross-validate. Seventy-nine point five percent, on pure noise! The selection had already peeked at every fold's answers.",
+   "Put the selection inside a pipeline, so each fold picks its columns from its own training rows, and the score drops to fifty-one percent. A coin flip, which is the truth.",
+   "Leaks hide everywhere: scaling with statistics from all the data, duplicate rows on both sides of the split, or a forecasting model that trains on the future. The rule: anything that learns from data learns from the training rows only."
+  ]
+ },
+ {
+  "id": "AI05 S15",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this sweep yourself, in about twenty lines of NumPy. The code is in the description.",
+   "It makes up the forty orders, splits them sixteen, twelve, and twelve, and fits every degree on the training orders only. Watch the training column fall all the way to zero, while the validation column bottoms out at degree six, then explodes. Then it opens the test set, once: four point two minutes.",
+   "A second script runs the coin-flip experiment: a hundred percent on training, fifty on new rows, and the leak that turns noise into seventy-nine point five."
+  ]
+ },
+ {
+  "id": "AI05 S16",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. What is the bias-variance trade-off? And how can you tell whether a model is overfitting or underfitting? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI05 S17",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. Bias is error from assumptions that are too simple: the model misses the real pattern, which is underfitting. Variance is how much the model changes with its particular training data: it fits the noise, which is overfitting. For squared error, the expected error is bias squared, plus variance, plus irreducible noise. More flexibility lowers bias but raises variance, so you look for the sweet spot.",
+   "To diagnose, compare training and validation error. Both high: underfitting. Low training error, but much higher validation error: overfitting. Underfitting needs more flexibility or better features. Overfitting needs more data, L one or L two regularization, or a simpler model, with the setting chosen by cross-validation.",
+   "To stand out, add two things. Keep a test set you open only once, because a validation score used for tuning is optimistic. And in very large neural networks, test error can fall again after they fit the training data perfectly, a pattern called double descent."
+  ]
+ },
+ {
+  "id": "AI05 S18",
+  "episode": "AI05",
+  "episode_title": "Overfitting, Bias–Variance & Regularization",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. Training error always rewards complexity, so judge models on data they haven't seen. Too simple means high bias: underfitting. Too flexible means high variance: overfitting. Regularization, cross-validation, more data, or a simpler model keep you in between. And guard your test set: anything that learns from data learns from the training rows only.",
+   "All episode, we've judged models by a single number. But remember episode four's lazy spam filter: eighty-six point six percent accurate, and zero spam caught. One number can hide a lot. Next, we'll find out how to tell if your model is actually any good. That's episode six.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI06 S01",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Last episode, we learned to keep a test set the model never sees. But what should we measure on it?",
+   "Here's a cancer test that's ninety-nine percent accurate, and catches zero cancers. It's a made-up example: picture ten thousand people, where one in a hundred has the disease, and a test that simply tells everyone they're healthy. It's right for nine thousand nine hundred of them. And it finds none of the hundred who are sick.",
+   "Our spam filter from episode four scored ninety-six point eight percent. Is that good? It's a classic interview question: your model is ninety-nine percent accurate. Is it any good? Let's measure properly."
+  ]
+ },
+ {
+  "id": "AI06 S02",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode six: is your model any good? Metrics that matter."
+  ]
+ },
+ {
+  "id": "AI06 S03",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S03",
+  "scene_title": "The accuracy trap",
+  "paragraphs": [
+   "Let's go back to episode four's spam filter, and exactly the same test set: one thousand one hundred fifteen messages it never saw in training. One hundred forty-nine of them are spam.",
+   "A lazy model that always says not spam is right eighty-six point six percent of the time. Ours scores ninety-six point eight. Better, but how much better?",
+   "Accuracy squeezes everything into one number. When one class is rare, a useless model can still score high. That's called the accuracy paradox. And it hides two very different kinds of mistake."
+  ]
+ },
+ {
+  "id": "AI06 S04",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S04",
+  "scene_title": "The confusion matrix",
+  "paragraphs": [
+   "Instead of one number, count four. Sort every test message by two questions: is it really spam, and did the model say spam? That gives a two-by-two table called the confusion matrix.",
+   "Spam the model caught: one hundred fourteen. Those are true positives. Positive just means the class we're hunting, not that it's good news. Spam it missed: thirty-five, the false negatives. Good messages it wrongly flagged: just one, a false positive. And nine hundred sixty-five good messages correctly let through: true negatives.",
+   "In scikit-learn, rows are the truth, columns are the prediction, and not spam comes first."
+  ]
+ },
+ {
+  "id": "AI06 S05",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S05",
+  "scene_title": "Precision and recall",
+  "paragraphs": [
+   "From those four cells come the two metrics that matter most.",
+   "Precision reads down the spam column: of everything the model flagged, how much was really spam? One hundred fourteen out of one hundred fifteen, or ninety-nine point one percent. When our filter says spam, it's almost always right.",
+   "Recall reads across the spam row: of all the real spam, how much did it catch? One hundred fourteen out of one hundred forty-nine, or seventy-six point five percent. So almost a quarter of the spam still gets through. In medicine, recall is called sensitivity. And the lazy model's recall? Zero."
+  ]
+ },
+ {
+  "id": "AI06 S06",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S06",
+  "scene_title": "The F1 score",
+  "paragraphs": [
+   "Often you want one number that balances both. That's the F one score, the harmonic mean of precision and recall. Ours is eighty-six point four percent.",
+   "Why not the plain average? Take a model that flags every message as spam. Its recall is a perfect one hundred percent, and its precision just thirteen point four. The plain average says fifty-seven. F one says twenty-four. It stays low unless both are high.",
+   "The idea comes from Keith van Rijsbergen's 1979 book on information retrieval. And if one kind of mistake costs more, a variant called F-beta weights recall more heavily, or less."
+  ]
+ },
+ {
+  "id": "AI06 S07",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S07",
+  "scene_title": "Moving the threshold",
+  "paragraphs": [
+   "Remember the threshold from episode four? Precision and recall are its two sides. Lower it, and the filter flags more. At point three, it catches one hundred thirty spam and flags seven good messages. At point one, it catches one hundred forty-four, but flags ninety-one. Recall climbs to almost ninety-seven percent, while precision falls to sixty-one.",
+   "That's the seesaw: push one up, and the other usually comes down. So which threshold? Choose it on validation data, as in the last episode, never on the test set. Tuned that way, ours lands at about point two two: one hundred thirty-five caught, and fourteen flagged."
+  ]
+ },
+ {
+  "id": "AI06 S08",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S08",
+  "scene_title": "The precision-recall curve",
+  "paragraphs": [
+   "Now sweep every threshold at once, and plot precision against recall. Each point on this curve is one threshold. That's the precision-recall curve.",
+   "The top right corner is perfect: catch all the spam, flag no good messages. Our curve hugs the top until it has caught about eighty-seven percent of the spam, and then precision falls off a cliff.",
+   "A model that guesses at random sits flat at the spam share, thirteen point four percent. To sum up the whole curve in one number, we use average precision, roughly the area under it. Ours is point nine five seven."
+  ]
+ },
+ {
+  "id": "AI06 S09",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S09",
+  "scene_title": "The ROC curve and AUC",
+  "paragraphs": [
+   "The other famous curve is the ROC curve. It plots the true positive rate, which is just recall, against the false positive rate: the share of good messages wrongly flagged.",
+   "Ours shoots straight up the left side. At the default threshold, it catches seventy-six percent of the spam while flagging a tenth of a percent of the good messages. The diagonal is a coin flip.",
+   "The name, receiver operating characteristic, comes from World War Two era radar: telling real signals from noise. It later spread to medicine, and to machine learning.",
+   "Its summary is the area under the curve, the AUC, and it has a neat meaning. Pick a random spam message and a random good one. The AUC is the chance that the spam gets the higher score. We checked every pair, almost one hundred forty-four thousand. Spam won ninety-eight and a half percent of them: exactly our AUC, point nine eight five."
+  ]
+ },
+ {
+  "id": "AI06 S10",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S10",
+  "scene_title": "ROC or PR?",
+  "paragraphs": [
+   "Which curve should you trust? Try this: pretend good messages were ten times more common, by counting each one ten times.",
+   "The ROC curve doesn't move at all, because each of its rates is measured within one class. But precision collapses. At a threshold of point three, seven false alarms become seventy, and precision falls from ninety-five percent to sixty-five.",
+   "So when positives are rare, the precision-recall curve shows what ROC hides: how many of your alarms are false. A 2015 study made that case. But it's a nuance, not a law: a 2024 paper argued it isn't automatically the better way to compare models."
+  ]
+ },
+ {
+  "id": "AI06 S11",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S11",
+  "scene_title": "Class weights, measured",
+  "paragraphs": [
+   "Now, episode four's fix. With balanced class weights, the filter catches one hundred thirty-five spam and flags eleven good messages. Recall jumps from seventy-six to ninety-one percent, precision dips from ninety-nine to ninety-two and a half, and F one rises from eighty-six to ninety-one and a half.",
+   "But the AUC hasn't changed: point nine eight five for both. The weights barely changed which messages look spammier. Mostly, they moved the threshold. At their best thresholds on this test set, both models land on exactly the same point."
+  ]
+ },
+ {
+  "id": "AI06 S12",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S12",
+  "scene_title": "Measuring numbers: MAE and RMSE",
+  "paragraphs": [
+   "So far, every answer was yes or no. What about predicting a number, like our delivery times from episode two?",
+   "Mean absolute error, or MAE, averages the size of the misses: our line is off by point nine five minutes on average. Root mean squared error, RMSE, squares the misses, averages them, then takes the square root: one point one seven minutes. Both are in minutes, so they're easy to explain.",
+   "Now add episode three's outlier, two kilometers in sixty minutes, and keep the same line. MAE rises about five times, to five point one five. RMSE jumps twelve times, to fourteen point three, because that one squared miss is over ninety-nine percent of the total. RMSE punishes big misses."
+  ]
+ },
+ {
+  "id": "AI06 S13",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S13",
+  "scene_title": "What can go wrong: the wrong metric",
+  "paragraphs": [
+   "Which brings us to what can go wrong: optimizing the wrong metric. Every single metric has a cheat. Always saying not spam scores eighty-six point six percent accuracy. Always saying spam gets perfect recall. And flagging only the one message you're surest about gets perfect precision, while catching under one percent of the spam.",
+   "This is Goodhart's law, named after the economist Charles Goodhart. In the anthropologist Marilyn Strathern's words: when a measure becomes a target, it ceases to be a good measure.",
+   "So pick your metric from the real cost of each mistake, and always watch at least two that pull against each other, like precision and recall."
+  ]
+ },
+ {
+  "id": "AI06 S14",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S14",
+  "scene_title": "What can go wrong: offline isn't online",
+  "paragraphs": [
+   "One more trap. Everything we measured today is offline: on saved data, before anyone uses the model. Offline metrics are fast and cheap, but they're stand-ins for what you actually care about.",
+   "So before a big launch, many teams run an A-B test. Real users are split at random: half keep the old filter, half get the new one. Then you compare what matters, like how often people rescue real messages from their spam folder. Random assignment is what lets you say the new model caused the difference. And offline wins don't always survive it."
+  ]
+ },
+ {
+  "id": "AI06 S15",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run all of this yourself, in about twenty lines of scikit-learn. The code is in the description.",
+   "It rebuilds episode four's filter with the same split, then prints the confusion matrix and the classification report: precision, recall, and F one for each class, plus support, the number of real examples in each. Then the ROC AUC and average precision.",
+   "The loop runs it twice: once as in episode four, and once with balanced class weights. Watch recall climb, precision dip, and the AUC stay put."
+  ]
+ },
+ {
+  "id": "AI06 S16",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. Your model is ninety-nine percent accurate, but only one percent of cases are positive. Is it any good? And what would you report instead? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI06 S17",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. Not necessarily: a model that always predicts the majority class would also score ninety-nine percent. So look at the positive class, in a confusion matrix. Precision asks: of the cases we flagged, how many were right? Recall asks: of all the real positives, how many did we catch? F one combines them, and the threshold trades one against the other.",
+   "To compare models across every threshold, use the ROC AUC, which measures ranking. When positives are rare, also report average precision, whose baseline is the positive rate. And pick the threshold on validation data.",
+   "To stand out, say the metric should come from the cost of each mistake, a missed cancer versus a false alarm, and that offline wins need an A-B test."
+  ]
+ },
+ {
+  "id": "AI06 S18",
+  "episode": "AI06",
+  "episode_title": "Is Your Model Any Good? Metrics That Matter",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. With imbalanced classes, accuracy alone can lie. The confusion matrix splits the mistakes, precision and recall measure them, and the threshold trades one for the other. ROC and precision-recall curves show every threshold at once. For numbers, MAE is the typical miss, and RMSE punishes the big ones. And no single metric is the goal.",
+   "So far, every model has drawn a straight line, or a straight cut through the data. Next: a model that asks a series of yes-or-no questions, and then hundreds of them voting together. That's episode seven: decision trees, random forests, and boosting.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI07 S01",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "So far, our classifiers have drawn one straight cut through the data. Today's model asks questions instead: yes or no, one after another, like a flowchart.",
+   "Here's one, a decision tree trained on a real medical table. On its own training rows, it scores one hundred percent. On rows it has never seen, ninety point two. It memorized.",
+   "Now grow a hundred trees, each a little different, and let them vote: ninety-four point four, on the same rows.",
+   "Which raises a classic interview question: why does a random forest beat a single decision tree? Let's find out."
+  ]
+ },
+ {
+  "id": "AI07 S02",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode seven: decision trees, random forests, and boosting."
+  ]
+ },
+ {
+  "id": "AI07 S03",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S03",
+  "scene_title": "The table",
+  "paragraphs": [
+   "Our table is a classic benchmark bundled with scikit-learn: the Breast Cancer Wisconsin dataset. Five hundred sixty-nine rows, each a sample of cells, with thirty columns measured from a microscope image: things like radius, texture and smoothness, each as an average, a spread, and a worst case. Each row is labeled malignant or benign. It's a teaching dataset, not a diagnostic tool.",
+   "In episode two, a tiny tree sorted Iris flowers. Now let's watch one find its own questions. We keep a quarter of the rows for testing: four hundred twenty-six to train on, a hundred forty-three to test."
+  ]
+ },
+ {
+  "id": "AI07 S04",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S04",
+  "scene_title": "The best first question",
+  "paragraphs": [
+   "To see what a tree does, let's give it just two columns we can draw: mean radius across, and mean texture up.",
+   "A tree starts with one question, like: is the mean radius at most fifteen? To find the best one, it tries every column and every possible cut, and scores how cleanly each one separates the two classes.",
+   "The winner: mean radius, at most fifteen point oh five. On the yes side, two hundred ninety-five rows, eighty-seven and a half percent benign. On the no side, a hundred thirty-one rows, ninety-three percent malignant."
+  ]
+ },
+ {
+  "id": "AI07 S05",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S05",
+  "scene_title": "Gini impurity, worked",
+  "paragraphs": [
+   "That score is called impurity, and the classic one is Gini impurity: the chance you'd mislabel a random row from a group, if you guessed in the group's own proportions. A pure group scores zero. A fifty-fifty mix scores one half.",
+   "Before the split, our training rows score point four six eight. After it, the yes side scores point two one nine, and the no side point one two eight. Weighted by size, that averages point one nine one. The question with the biggest drop wins.",
+   "The other popular score is entropy; its drop is called information gain, and here it picks the same question. Gini comes from CART, in nineteen eighty-four; entropy, from Ross Quinlan's ID3, in his nineteen eighty-six paper."
+  ]
+ },
+ {
+  "id": "AI07 S06",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S06",
+  "scene_title": "Growing the tree",
+  "paragraphs": [
+   "Then the tree repeats the search inside each side: the radius again on one, the texture on the other. Every cut is straight, across or up, so the tree carves the chart into boxes.",
+   "The final boxes are the leaves. Each leaf predicts its majority class, so a new row follows the questions down to a leaf. And because a tree only compares values with cuts, you never need to rescale the columns."
+  ]
+ },
+ {
+  "id": "AI07 S07",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S07",
+  "scene_title": "What can go wrong: one deep tree memorizes",
+  "paragraphs": [
+   "So what can go wrong? Left alone, a tree keeps asking until every leaf is pure.",
+   "At depth one: eighty-nine percent on training rows, eighty-eight on test rows. Grown all the way, it's twelve questions deep, with fifty-one leaves, and twenty of them hold a single training row. Training: one hundred percent. Test: eighty-one point eight. That's overfitting, from episode five. On all thirty columns, it's milder: one hundred, against ninety point two.",
+   "The fix: stop the tree early, or cut it back. Cap the depth, require more rows per leaf, or prune the weakest branches. Let cross-validation choose how hard, and our tree shrinks to two leaves, scoring eighty-eight point one on the test."
+  ]
+ },
+ {
+  "id": "AI07 S08",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S08",
+  "scene_title": "Unstable trees, and bagging",
+  "paragraphs": [
+   "Even a pruned tree has a deeper problem: it's unstable. Train it on slightly different rows, and you can get a different tree, starting with a different first question.",
+   "Leo Breiman turned that into a strength. In nineteen ninety-six, he proposed bagging: train many trees, each on a bootstrap sample, a random draw of the rows with replacement. Each tree sees about two thirds of the rows, some twice. Across a hundred such samples, our trees opened with five different columns. Then they vote."
+  ]
+ },
+ {
+  "id": "AI07 S09",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S09",
+  "scene_title": "Random forests: the vote",
+  "paragraphs": [
+   "In two thousand one, Breiman added a twist and called it a random forest: at every split, a tree may only look at a random handful of columns. By default, scikit-learn tries the square root of the column count, five of our thirty. That forces the trees to differ.",
+   "Here are the forest's hundred trees, tested alone. The worst scores eighty-six percent, the best ninety-five point eight, the average ninety point eight. Together, they score ninety-four point four, better than ninety-three of their own trees. Their mistakes fall on different rows: seventy-two test rows fool some of the trees, but never most of them, so the vote gets them right.",
+   "And no, forests aren't immune to overfitting: this one scores ninety-nine point eight percent on its own training rows."
+  ]
+ },
+ {
+  "id": "AI07 S10",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S10",
+  "scene_title": "Boosting",
+  "paragraphs": [
+   "Boosting works the other way: one small tree at a time, each fixing what the others got wrong.",
+   "It starts with one guess for every row: the base rate, sixty-two point seven percent benign. Then it fits a small tree to what's left, the gap between each row's label and the prediction so far, and adds a tenth of it. That tenth is the learning rate. The next tree works on what's left.",
+   "One malignant row starts at sixty-three percent benign. After three trees, it's below one half. After fifty, under one percent.",
+   "The idea took off with AdaBoost, in the mid-nineties. Jerome Friedman's gradient boosting, in two thousand one, made it general: each new tree follows the slope of the loss, like episode three's walk downhill."
+  ]
+ },
+ {
+  "id": "AI07 S11",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S11",
+  "scene_title": "Round by round",
+  "paragraphs": [
+   "For the first two rounds, the test score doesn't move: the nudges are still too small, so every row is called benign. By round three, ninety point two percent. By round ten, it's ninety-three point seven, and then it only wobbles by a few rows. Meanwhile, the training score hits one hundred percent by round fifty.",
+   "So boosting can memorize too. The usual guard is early stopping: stop adding trees when a held-out validation score stops improving."
+  ]
+ },
+ {
+  "id": "AI07 S12",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S12",
+  "scene_title": "Why trees rule tables",
+  "paragraphs": [
+   "Two libraries made gradient boosting famous. XGBoost: its twenty sixteen paper counted it in seventeen of the twenty-nine winning solutions on Kaggle's blog in twenty fifteen. And LightGBM, published in twenty seventeen, which buckets values into histograms to train much faster. The one we're using, histogram gradient boosting in scikit-learn, is inspired by it.",
+   "A twenty twenty-two benchmark of forty-five medium-sized tables found tree-based models still ahead of deep learning: tables tend to have irregular patterns and useless columns, and trees cope with both better.",
+   "But that's a benchmark finding, not a law. On our small, clean table, a plain logistic regression from episode four averages ninety-seven point seven percent over fifty splits, ahead of both. Always try the simple baseline."
+  ]
+ },
+ {
+  "id": "AI07 S13",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S13",
+  "scene_title": "Feature importance",
+  "paragraphs": [
+   "Trees also show which columns they rely on. Impurity importance adds up how much purity each column bought, across the forest. The top columns all describe size and shape: worst perimeter, worst radius, worst concave points.",
+   "But that's measured on training data, and it favors columns with many unique values. A fairer check is permutation importance: shuffle one column in the test rows, and see how far the score drops. Shuffle worst perimeter, and accuracy drops by just one point four percentage points.",
+   "Why so little? Radius, perimeter and area all measure size, so the forest leans on another one. And importance tells you what the model uses, not what causes what."
+  ]
+ },
+ {
+  "id": "AI07 S14",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S14",
+  "scene_title": "What can go wrong: leakage through IDs",
+  "paragraphs": [
+   "Here's a sneakier way to fool yourself. Say the file was saved sorted by diagnosis, and someone added a row number column. We let a tree use it.",
+   "Its only question: is the row number at most two hundred eleven point five? On a random test split, that's one hundred percent. Perfect, and useless. Give the test rows the numbers new rows would get, bigger than any it trained on, and it calls every one benign: sixty-two point nine percent, catching zero of the fifty-three malignant rows.",
+   "Timestamps leak the same way, if the positive cases were all logged in one batch. So drop row numbers and other identifiers, split by time when time matters, and if a column looks too good to be true, it probably is."
+  ]
+ },
+ {
+  "id": "AI07 S15",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this yourself, in about twenty lines of scikit-learn. The code is in the description.",
+   "Hold back a quarter of the rows, and fit three default models: one decision tree, a forest of a hundred trees, and a hundred rounds of boosting.",
+   "On the training rows, all three score about a hundred percent, so ignore that column. On the test rows: ninety point two for the tree, ninety-four point four for the forest, and ninety-three point seven for boosting. One split is noisy, so it also cross-validates over five: ninety-one point seven, ninety-six point three, and ninety-six point five. Both ensembles beat the single tree."
+  ]
+ },
+ {
+  "id": "AI07 S16",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. Why does a random forest beat a single decision tree? And how is boosting different? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI07 S17",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. A single deep tree has low bias but high variance: it memorizes easily, and small changes in the data change the whole tree. A random forest trains many deep trees, each on a bootstrap sample of the rows, with a random subset of columns at each split, and averages their votes. Their errors are only partly correlated, so averaging cancels much of the variance.",
+   "Boosting trains small trees one after another, each fitted to the errors left so far, technically the gradient of the loss, and adds each with a small learning rate. That mainly reduces bias. It often scores a little higher, but needs tuning and early stopping.",
+   "To stand out: more trees don't make a forest overfit, though its deep trees still can, and on tabular data, gradient-boosted trees are often the model to beat."
+  ]
+ },
+ {
+  "id": "AI07 S18",
+  "episode": "AI07",
+  "episode_title": "Decision Trees, Random Forests & Boosting",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. A decision tree asks yes-or-no questions, each chosen to make its groups purer, and grown all the way, it memorizes. A random forest averages many varied trees, so their mistakes cancel. Boosting adds small trees one at a time, each fixing what's left. And beware columns that are too good to be true.",
+   "Every model so far has learned from labels: someone gave it the right answers. But what if nobody did? That's episode eight: learning without labels.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI08 S01",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Every model so far learned from labels: someone gave it the right answers. Today, nobody does.",
+   "Here are one thousand seven hundred ninety-seven handwritten digits, with the labels hidden. Ask an algorithm called k-means to sort them into ten groups, and it does. Average each group, and digits appear: a zero, a two, a six, a seven. It found most of them on its own.",
+   "Now give it pure static instead. It still returns ten tidy groups.",
+   "Which raises a classic interview question: how do you choose k, and how would you know the clusters are real? Let's find out."
+  ]
+ },
+ {
+  "id": "AI08 S02",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode eight: learning without labels. Clustering, PCA, and nearest neighbors."
+  ]
+ },
+ {
+  "id": "AI08 S03",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S03",
+  "scene_title": "Data without answers",
+  "paragraphs": [
+   "In episode two, we met unsupervised learning: data with no labels, where the model finds structure on its own. It has three classic jobs: finding groups, squeezing data into fewer numbers, and spotting the odd ones out.",
+   "Our data comes bundled with scikit-learn: handwritten digits, scanned from forms. Each is a tiny image, eight by eight pixels, and each pixel holds an amount of ink, from zero to sixteen. So every image is sixty-four numbers, one point in a sixty-four-dimensional space, and similar images become nearby points. Everything today runs on that idea: distance."
+  ]
+ },
+ {
+  "id": "AI08 S04",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S04",
+  "scene_title": "k-means, step by step",
+  "paragraphs": [
+   "Here's how k-means works. To draw it, I've taken four of the digits, zero, three, four and seven, and squeezed each image down to two numbers.",
+   "Pick k, the number of groups: four. Drop four centers on random points. Then repeat two steps: assign every point to its nearest center, and move each center to the average of its points. Each round, the total squared distance to the centers, called the inertia, goes down. After six moves, nothing changes. Without labels, its four groups still match the true digits closely.",
+   "The idea goes back to the nineteen fifties, with Hugo Steinhaus and Stuart Lloyd. James MacQueen named it k-means in nineteen sixty-seven."
+  ]
+ },
+ {
+  "id": "AI08 S05",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S05",
+  "scene_title": "Ten groups, ten digits?",
+  "paragraphs": [
+   "Now use all sixty-four numbers, and ten groups. Each center is an image too, the average of its group. And look: a zero, a two, a four, a six, a seven.",
+   "Let's peek at the hidden labels, only to check. One group is a hundred seventy-seven zeros out of a hundred eighty. But threes and nines landed together, ones and eights share a group, and the fives split in two. A score called the adjusted Rand index puts the match at point six two, where one is perfect and zero is chance.",
+   "k-means only finds a local best, so where it starts matters. scikit-learn uses k-means plus plus, from two thousand seven, which spreads the first centers apart."
+  ]
+ },
+ {
+  "id": "AI08 S06",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S06",
+  "scene_title": "Choosing k",
+  "paragraphs": [
+   "We picked ten because we know the digits. Usually you don't, so how do you choose k?",
+   "The classic tool is the elbow plot: inertia for each k. More groups always lower it, so look for the bend where extra groups stop paying off. Here it bends gently, with no clear elbow, as is common on real data.",
+   "The second tool is the silhouette score. For each point, compare a, its average distance to its own group, with b, to the nearest other group. Near one: well placed. Near zero: on a border. For the digits, it peaks at nine groups, with ten right behind. Useful hints, not proof."
+  ]
+ },
+ {
+  "id": "AI08 S07",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S07",
+  "scene_title": "What can go wrong: clusters in pure noise",
+  "paragraphs": [
+   "So what can go wrong? Here are four hundred random points in a square: pure noise. Ask k-means for four groups, and you get four neat ones. k-means always returns k groups; it never says there aren't any. Like episode five's noise lab, it finds a pattern in nothing.",
+   "Even the score can fool you: this noise gets a silhouette of point four two, higher than our digits. A score needs a baseline.",
+   "So compare like with like: static shaped like the digits. Ten tidy groups again, but the silhouette drops to point zero one, the inertia barely falls, and a rerun from a new start barely agrees: point zero three, against point seven two for the digits. Shuffled pixels fail too. Real groups survive these checks. Noise doesn't."
+  ]
+ },
+ {
+  "id": "AI08 S08",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S08",
+  "scene_title": "PCA: fewer numbers",
+  "paragraphs": [
+   "The second job: fewer numbers. Principal component analysis, or PCA, finds the direction where the data varies most, then the next one at a right angle, and so on. Keep the first few, drop the rest.",
+   "Here are all one thousand seven hundred ninety-seven digits, squeezed from sixty-four numbers to two. Now reveal the hidden labels: zeros at the bottom, fours on the right, threes on the left, sevens at the top. PCA never saw a label, yet the digits pull apart, with just twenty-eight point five percent of the variation.",
+   "Karl Pearson described the idea in nineteen oh one, and Harold Hotelling named principal components in nineteen thirty-three."
+  ]
+ },
+ {
+  "id": "AI08 S09",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S09",
+  "scene_title": "How many components?",
+  "paragraphs": [
+   "How many should you keep? The first component explains fifteen percent of the variation, the second fourteen, then less and less. Twenty-one components keep ninety percent: a third of the numbers.",
+   "Watch one test image, a two, rebuilt from its components. With two, a blur. With ten, roughly a two. With twenty-one, clearly a two.",
+   "One caution: PCA keeps what varies most, not what predicts best. In this made-up example, a loud, useless column holds ninety-five percent of the variance. Keep only PCA's first component, and a classifier drops from ninety-nine and a half percent to fifty-five, about a coin flip."
+  ]
+ },
+ {
+  "id": "AI08 S10",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S10",
+  "scene_title": "k-nearest neighbors",
+  "paragraphs": [
+   "The third tool brings the labels back: k-nearest neighbors. To label a new image, find the k closest training images, and let them vote.",
+   "We hold back four hundred fifty test images. Here's one, a two. Its five nearest neighbors, out of one thousand three hundred forty-seven, are all twos, about twenty to twenty-five away, while a typical training image is fifty-two away. Five votes for two. Over all the test images, it scores ninety-eight percent.",
+   "There's no real training step: it just stores the examples. The idea goes back to a nineteen fifty-one report by Fix and Hodges."
+  ]
+ },
+ {
+  "id": "AI08 S11",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S11",
+  "scene_title": "Neighbors need scale",
+  "paragraphs": [
+   "Two things matter. First, k: one neighbor can be fooled by a single odd example, and too many blur the classes. Here, one to fifteen neighbors all score about ninety-eight percent; two hundred and one drop to about eighty-nine.",
+   "Second, scale. In a classic table of Italian wines, proline runs into the hundreds and thousands, while hue stays around one, so raw distances are nearly all proline, and accuracy is sixty-seven percent. Standardize the columns, and it jumps to ninety-three. k-means has the same problem.",
+   "And every prediction measures the distance to every stored example. At scale, that takes approximate search, the heart of vector databases, in episode twenty."
+  ]
+ },
+ {
+  "id": "AI08 S12",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S12",
+  "scene_title": "The curse of dimensionality",
+  "paragraphs": [
+   "Why not just add more features? Because of the curse of dimensionality, Richard Bellman's phrase.",
+   "Scatter a thousand random points in a square, and pick one more. Its nearest neighbor is close, and its farthest is far: on average, the ratio is under two percent. In ten dimensions, it's about a quarter. In a hundred, seventy percent. In a thousand, about ninety: nearest and farthest are almost the same, so nearest stops meaning much. A nineteen ninety-nine paper showed this under broad conditions.",
+   "Our digits escape it: their ratio is point two four, while static of the same shape sits at point six two. Real data has structure."
+  ]
+ },
+ {
+  "id": "AI08 S13",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S13",
+  "scene_title": "Anomaly detection",
+  "paragraphs": [
+   "The last job: spotting the odd ones out. Reuse the k-means model: measure each image's distance to its nearest center. A typical image sits about twenty-five away. Flag the top one percent, beyond thirty-eight, and you get eighteen images.",
+   "Here are the five most unusual. Three are sevens, two of them with a bar through the middle. None is wrong; it's just unusual handwriting. The three most typical are all zeros.",
+   "That's the recipe of anomaly detection, from fraud checks to failing servers: learn what normal looks like, and flag what's far from it. Unusual isn't the same as bad, and you choose the threshold."
+  ]
+ },
+ {
+  "id": "AI08 S14",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S14",
+  "scene_title": "What can go wrong: the wrong shape",
+  "paragraphs": [
+   "One more trap. k-means only measures distance to a center, so it expects round groups of similar size. Take two interlocking half-moons, made-up data. k-means slices straight across them: a match of just point two four. DBSCAN, a density-based method from nineteen ninety-six, grows clusters through crowded regions instead. It needs no k, and it finds both moons perfectly.",
+   "Pictures can mislead too. Popular maps like t-SNE and UMAP draw beautiful clusters, but their sizes, and the gaps between them, don't always mean much."
+  ]
+ },
+ {
+  "id": "AI08 S15",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this yourself, in about twenty lines of scikit-learn. The code is in the description.",
+   "It makes static shaped like the digits, and runs k-means with ten clusters on both, twice. The digits: groups of different sizes, a silhouette of point one eight six, and a rerun agrees at point seven two. The noise: near-equal groups, point zero one two, and just point zero three. Only then does it check the hidden labels: point six two.",
+   "Then PCA: twenty-eight point five percent of the variance in two components, and twenty-one components for ninety percent."
+  ]
+ },
+ {
+  "id": "AI08 S16",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. How do you choose k in k-means? And how would you know the clusters are real? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI08 S17",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. k-means assigns each point to its nearest center, moves each center to the mean of its points, and repeats, lowering the inertia, the within-cluster sum of squares. It finds a local optimum, so use k-means plus plus and several starts.",
+   "To choose k, look for an elbow in the inertia, check the silhouette score, and ask what the groups are for.",
+   "To know the clusters are real, beat a baseline of the same shape, like noise or shuffled columns, and check that they're stable across seeds and subsamples. Scale your features. And k-means expects round groups of similar size, so for other shapes, try DBSCAN, Gaussian mixtures, or hierarchical clustering.",
+   "To stand out: k-means always returns k clusters, even on noise. Mention the gap statistic, which compares against noise and can even answer: just one group."
+  ]
+ },
+ {
+  "id": "AI08 S18",
+  "episode": "AI08",
+  "episode_title": "Learning Without Labels: Clustering, PCA & Nearest Neighbors",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. Unsupervised learning finds structure without labels. k-means groups points around centers. PCA keeps the directions with the most variation. And nearest neighbors label new examples by asking the closest ones. All of them run on distance, so scale your features and beware of high dimensions. And clusters always appear, so check them against noise.",
+   "That wraps up classic machine learning. Next, we climb into deep learning, starting with its building block: a single artificial neuron. That's episode nine: neurons and neural networks.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI09 S01",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Here are two rings of points, one inside the other. A neural network with ten layers learns to tell them apart, and on points it has never seen, it's right one hundred percent of the time.",
+   "Now remove one tiny function from every neuron, and train it again. Suddenly it can only draw a straight line, and it scores forty-seven percent: no better than a coin flip. And depth won't save it. A hundred layers would still draw one straight line.",
+   "Which raises a classic interview question: why does a neural network need non-linear activation functions? Let's find out."
+  ]
+ },
+ {
+  "id": "AI09 S02",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode nine: neurons, and neural networks."
+  ]
+ },
+ {
+  "id": "AI09 S03",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S03",
+  "scene_title": "The building block",
+  "paragraphs": [
+   "Last episode wrapped up classic machine learning. Now we climb into deep learning, starting with its building block: an artificial neuron.",
+   "The idea comes from the brain, where a nerve cell fires when the signals it collects add up to enough. In nineteen forty-three, Warren McCulloch and Walter Pitts turned that into math.",
+   "Today's artificial neuron does three things. Multiply each input by a weight. Add them up, plus one extra number, called the bias. Then pass the total through an activation function. It's inspired by the brain, not a model of one."
+  ]
+ },
+ {
+  "id": "AI09 S04",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S04",
+  "scene_title": "You've built one already",
+  "paragraphs": [
+   "You've already built one. In episode four, our spam filter used two clues: how many digits a message has, and how long it is. As a neuron, that's two inputs, two weights, and a bias: point six three per digit, point zero zero four three per character, and minus four point five.",
+   "Take a message with ten digits and a hundred twenty characters. Weighted sum: six point eight. Add the bias: two point three. The activation here is the sigmoid, which squashes that to ninety point nine percent spam, exactly what logistic regression says. A single neuron with a sigmoid is logistic regression."
+  ]
+ },
+ {
+  "id": "AI09 S05",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S05",
+  "scene_title": "What the bias is for",
+  "paragraphs": [
+   "So what's the bias for? Let's delete it. Take a short message: twenty characters, no digits. With the bias, it's one point two percent spam. Without it, fifty-two. And with no bias at all, every single message scores above fifty percent.",
+   "The bias is the neuron's starting point, before any evidence. It sets how much evidence it takes to tip over: here, about seven digits. Without one, the line between yes and no is pinned to zero."
+  ]
+ },
+ {
+  "id": "AI09 S06",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S06",
+  "scene_title": "The perceptron",
+  "paragraphs": [
+   "In nineteen fifty-eight, Frank Rosenblatt unveiled a neuron that could learn: the perceptron. Its activation was a step: output one if the weighted sum plus the bias is above zero, otherwise zero. Its learning rule: after each mistake, nudge every weight by the error, times its input.",
+   "His team later built it as a machine, the Mark One Perceptron. Its eye was four hundred light sensors, and its weights were real knobs, turned by electric motors.",
+   "Teach it AND, one only when both inputs are one, and after five passes it gets all four right. Whenever a straight line can separate the answers, this rule is guaranteed to find one."
+  ]
+ },
+ {
+  "id": "AI09 S07",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S07",
+  "scene_title": "XOR: one line isn't enough",
+  "paragraphs": [
+   "Now try XOR, exclusive or: one when exactly one input is on. The perceptron never settles. From the second pass on, it ends every pass on the same weights, forever.",
+   "We tried a million straight lines, and the best gets three of four. The ones sit in opposite corners, and so do the zeros, so no line can split them.",
+   "In nineteen sixty-nine, Marvin Minsky and Seymour Papert's book, Perceptrons, proved limits like this for single-layer perceptrons. It's often blamed for a long chill in neural network research, but about deeper networks, it offered doubts, not proofs."
+  ]
+ },
+ {
+  "id": "AI09 S08",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S08",
+  "scene_title": "Two layers solve XOR",
+  "paragraphs": [
+   "The fix is a second layer. Two hidden neurons both add up the inputs. The first, with no bias, counts how many are on. The second has a bias of minus one, so it only fires when both are. Each then applies ReLU, which turns negatives into zero.",
+   "Watch the four points. Zero-one and one-zero land on the same spot, and one-one moves away. Now one straight line separates them, and the output neuron, the first count minus twice the second, gets all four right.",
+   "That's the whole trick: each layer moves the data into a new space, until a straight line is enough."
+  ]
+ },
+ {
+  "id": "AI09 S09",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S09",
+  "scene_title": "Activation functions",
+  "paragraphs": [
+   "Let's meet the activation functions. The sigmoid, from episode four, squashes any number to between zero and one. Its cousin, tanh, squashes to between minus one and one. And ReLU, the rectified linear unit, is the simplest: keep positives, and turn negatives into zero.",
+   "What matters for learning is their slope, because training follows slopes back through every layer. The sigmoid's slope is never more than a quarter, and out at four, it's almost zero. Tanh's peaks at one. ReLU's slope is exactly one for every positive input, and zero for every negative one. Remember that zero."
+  ]
+ },
+ {
+  "id": "AI09 S10",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S10",
+  "scene_title": "Why ReLU?",
+  "paragraphs": [
+   "That slope is why ReLU took over. On the rings, with one or two hidden layers, all three activations do fine. Stack more, and the sigmoid network falls apart: seventy-six percent with three layers, sixty with five, and fifty with ten, its loss stuck for two thousand passes. Tanh and ReLU reach one hundred percent.",
+   "Each sigmoid layer shrinks the learning signal: ten sigmoid slopes, even at their best, multiply to about a millionth. More on that in episode ten.",
+   "ReLU is also cheap, and its slope never fades for positive inputs. Since papers in twenty ten and twenty eleven, it's been the standard for hidden layers."
+  ]
+ },
+ {
+  "id": "AI09 S11",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S11",
+  "scene_title": "Layers and the forward pass",
+  "paragraphs": [
+   "Neurons side by side make a layer, and layers in a row make a network. Here's a real one, trained on episode eight's handwritten digits: sixty-four pixels in, a hidden layer of sixteen ReLU neurons, and ten outputs, one per digit. One thousand two hundred ten weights and biases.",
+   "Running it is called the forward pass. Each layer is one matrix multiplication, plus the biases, then the activation. For this two, six of the sixteen hidden neurons stay at zero, and softmax, from episode four, turns the ten scores into probabilities: a two, with near certainty.",
+   "Training found its weights. On test images, it scores ninety-six point nine percent, and logistic regression ninety-six. On messy photos, networks pull far ahead, in episode twelve."
+  ]
+ },
+ {
+  "id": "AI09 S12",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S12",
+  "scene_title": "What can go wrong: the collapse",
+  "paragraphs": [
+   "So what can go wrong? Take the activations away, and the layers collapse.",
+   "Without an activation, a layer just multiplies by a matrix and adds a bias. Do that twice, and it's still one multiply and one add, because the two matrices multiply into one.",
+   "Here are a hundred layers of random weights, seven thousand eighty-nine numbers. Multiply them out, and they become one layer: two weights and a bias. Run five points through both, and the outputs match to fifteen decimal places.",
+   "That's what happened to our ten-layer network. Without ReLU, it was secretly one neuron with a sigmoid: logistic regression. Without a non-linear activation, any network is just a linear model."
+  ]
+ },
+ {
+  "id": "AI09 S13",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S13",
+  "scene_title": "Universal approximation",
+  "paragraphs": [
+   "Each ReLU neuron is a hinge: flat, then a ramp. Add enough hinges, and you can bend a line into almost any shape.",
+   "Here's a made-up wiggly curve, fit by one hidden layer. One neuron gives one bend, and an error of point six four. Three neurons: point two six. Ten: point zero six. Fifty: point zero two.",
+   "That's the idea behind the universal approximation theorem, proved in nineteen eighty-nine by George Cybenko, and by Kurt Hornik and colleagues. With enough neurons, one hidden layer can get as close as you like to any continuous function on a bounded range. But it only promises the weights exist, not that training will find them. From five random starts, our ten-neuron network's error ranged from point zero six to point six two."
+  ]
+ },
+ {
+  "id": "AI09 S14",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S14",
+  "scene_title": "What can go wrong: dead ReLUs",
+  "paragraphs": [
+   "ReLU's weak spot is its flat side. If a neuron's weighted sum is negative for every input, it outputs zero for all of them, and its slope is zero everywhere. No learning signal gets through, so it tends to stay that way: a dead ReLU.",
+   "In our ring network, this neuron's sum stays below zero on all seven hundred training points. Twenty-eight of this network's eighty neurons are dead, and it still scores one hundred percent.",
+   "Now raise the learning rate from point zero zero one to point one, same start. The big steps kill sixty-three of the eighty, including three entire layers. Every point gets the same answer: fifty percent.",
+   "The fixes: sensible learning rates and starting weights, or leaky ReLU, which keeps a small slope for negatives."
+  ]
+ },
+ {
+  "id": "AI09 S15",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this yourself, in about twenty lines of NumPy. The code is in the description.",
+   "It sets the weights by hand, then runs the forward pass: multiply, add the biases, apply ReLU, then the output neuron. The hidden values come out zero-zero, one-zero, one-zero, and two-one, and the outputs zero, one, one, zero. XOR, solved.",
+   "Then it removes ReLU. The outputs become two, one, one, zero, and the two layers collapse into one neuron: weights of minus one and minus one, and a bias of two."
+  ]
+ },
+ {
+  "id": "AI09 S16",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. Why does a neural network need non-linear activation functions? And why is ReLU the usual choice for hidden layers? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI09 S17",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. Without a non-linear activation, each layer is a matrix multiply plus a bias, and any stack of them collapses into one linear function, which can't even solve XOR. Non-linear activations let each layer bend the space, and with enough neurons, a network can approximate almost any continuous function.",
+   "ReLU is the usual choice because it's cheap, and its slope is one for positive inputs, so the learning signal doesn't fade through active neurons, while the sigmoid's slope is at most a quarter. Its weakness is dead neurons, which leaky ReLU and sensible learning rates help avoid. Sigmoid and softmax stay at the output, for probabilities.",
+   "To stand out, add that one neuron with a sigmoid is exactly logistic regression, and that transformers like GPT-2 use a smooth cousin of ReLU, called GELU."
+  ]
+ },
+ {
+  "id": "AI09 S18",
+  "episode": "AI09",
+  "episode_title": "Neurons & Neural Networks",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. A neuron multiplies its inputs by weights, adds a bias, and applies an activation. With a sigmoid, it's logistic regression. One layer can't solve XOR, but two can, because each layer moves the data into a new space. Without activations, any stack collapses into one straight line. And ReLU is the default, but watch for dead neurons.",
+   "We set the XOR weights by hand. A real network has thousands, or billions, and finds them itself, by working out which weight to blame for each mistake. That's episode ten: backpropagation, how networks learn.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI10 S01",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Here's episode nine's XOR network, but with random weights. Give it one and zero, where the right answer is one, and it says point four two. It's wrong, and it has nine knobs. Which ones are to blame, and by how much?",
+   "One algorithm answers that for every knob at once, by sending the error backward. Repeat it five thousand times, and this network solves XOR, with weights nobody set by hand. The same idea trains models with billions of knobs.",
+   "It's called backpropagation, and a classic interview question asks: what does it compute, and how is it different from gradient descent? Let's find out."
+  ]
+ },
+ {
+  "id": "AI10 S02",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode ten: backpropagation, how networks learn."
+  ]
+ },
+ {
+  "id": "AI10 S03",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S03",
+  "scene_title": "Two different jobs",
+  "paragraphs": [
+   "Last episode, we set those XOR weights by hand. Real networks find their own, with episode three's walk downhill: move every knob a small step against its slope.",
+   "But that walk needs the slope of every knob. With two knobs, we worked them out on paper. A network has thousands, or billions, each buried behind layers of other knobs.",
+   "Backpropagation is how you get them all. So keep the two jobs apart: backprop computes the slopes, and gradient descent uses them to take the step. Mixing them up is a classic interview slip."
+  ]
+ },
+ {
+  "id": "AI10 S04",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S04",
+  "scene_title": "The computational graph",
+  "paragraphs": [
+   "Start with one neuron, drawn as a computational graph: every small step of the calculation is a node.",
+   "Here, the input x is three, and the right answer is one. The knobs start at w equals point five, and b equals minus one point five. Multiply: one point five. Add the bias: zero. The sigmoid turns that into p, a probability of point five. And the loss, from episode four, is minus the log of p: point six nine.",
+   "That's the forward pass. Now we go backward."
+  ]
+ },
+ {
+  "id": "AI10 S05",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S05",
+  "scene_title": "The chain rule",
+  "paragraphs": [
+   "Each node only needs to know its own slope: if my input moves a little, how many times as much do I move?",
+   "The loss node's slope is minus one over p: minus two. The sigmoid's is p times one minus p: a quarter, its largest. And the multiply node's slope, for w, is just x: three.",
+   "The chain rule says: multiply the slopes along the path. Three, times a quarter, times minus two: minus one point five. Nudge w up by a thousandth, and z moves three thousandths, p a quarter of that, and the loss falls by one and a half thousandths.",
+   "For b, the path skips the multiply: minus point five. That's backprop: this, for every knob, walking back from the loss."
+  ]
+ },
+ {
+  "id": "AI10 S06",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S06",
+  "scene_title": "Episode four's slope, explained",
+  "paragraphs": [
+   "Notice: minus two times a quarter is minus a half, exactly p minus the right answer. That's no accident. Through a sigmoid with log loss, those two slopes always cancel to prediction minus truth. So w's slope is prediction minus truth, times the input: episode four's formula, and now you know where it comes from.",
+   "The minus sign means downhill is up: raise w. One gradient descent step, with a learning rate of point one, takes w to point six five, and the loss falls from point six nine to point four seven."
+  ]
+ },
+ {
+  "id": "AI10 S07",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S07",
+  "scene_title": "Blame flows backward",
+  "paragraphs": [
+   "A network is just a bigger graph. Back to our random XOR network, with the input one, zero. The output says point four two, so its blame is prediction minus truth: minus point five eight.",
+   "Now pass it back. Each weight into the output gets that blame, times the value coming in. The first hidden neuron sent point seven, so its weight's gradient is minus point four one.",
+   "Each hidden neuron gets the blame times its weight to the output, then times its own sigmoid slope: point zero five five for the first, point zero three for the second. And so on, back to the inputs. The second input was zero, so its two weights get no blame at all. They didn't contribute."
+  ]
+ },
+ {
+  "id": "AI10 S08",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S08",
+  "scene_title": "One full training step",
+  "paragraphs": [
+   "Training uses all four inputs: run four backward passes, and average them. That's a gradient for all nine knobs.",
+   "Then comes the step from episode three. With a learning rate of one, every knob moves against its gradient. The output's bias, for example, had a gradient of minus point zero eight, so it rises from about point one two to point two.",
+   "Forward again, and the loss has dropped, from point seven zero seven to point six nine eight. That's one training step: forward, backward, update. And PyTorch gets the same nine gradients, down to rounding error."
+  ]
+ },
+ {
+  "id": "AI10 S09",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S09",
+  "scene_title": "XOR learns itself",
+  "paragraphs": [
+   "Now repeat that five thousand times. At first, almost nothing happens: for about five hundred steps, the loss sits on a plateau near point six nine, every output hovering around a half. Then the network finds its way down. By step seven hundred eighty-two, it gets all four right.",
+   "And it found its own solution. One hidden neuron switches off only for zero, one. The other, only for one, zero. And the output fires when either is off. It's not the one we wrote by hand, but it works.",
+   "It doesn't always work, though. From a hundred random starts, eighty-eight solve XOR. Eleven of the other twelve get stuck, with two answers right and two frozen at fifty-fifty."
+  ]
+ },
+ {
+  "id": "AI10 S10",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S10",
+  "scene_title": "Why backprop is fast",
+  "paragraphs": [
+   "Why not just nudge each knob, and see what the loss does? That works, and it's a great check. But it costs one extra forward pass per knob.",
+   "Take a network the size of episode nine's digit reader, with one thousand two hundred ten knobs. Nudging them all takes one thousand two hundred eleven forward passes: on our computer, over five hundred times slower than backprop. For a network of three hundred thousand knobs, we estimate over an hour per step, against about forty milliseconds.",
+   "Backprop's one backward pass costs only a few forward passes, however many knobs there are. With a billion knobs, the nudge test needs a billion forward passes. Backprop still needs one forward, and one backward."
+  ]
+ },
+ {
+  "id": "AI10 S11",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S11",
+  "scene_title": "Autograd",
+  "paragraphs": [
+   "In practice, you never write this yourself. PyTorch's autograd records every operation as your code runs, building the graph on the fly. Call loss dot backward, and it walks that graph in reverse, multiplying slopes, and leaves each knob's gradient attached to it.",
+   "One catch: those gradients add up. Call backward again without clearing them, and w's gradient doubles, to minus three. That's why every PyTorch training loop zeroes the gradients before each step. Forgetting it is a classic bug, and a classic interview question."
+  ]
+ },
+ {
+  "id": "AI10 S12",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S12",
+  "scene_title": "An old idea",
+  "paragraphs": [
+   "The idea is older than deep learning. The chain rule goes back to Leibniz, in sixteen seventy-six. In nineteen seventy, a Finnish master's student, Seppo Linnainmaa, described the efficient backward method for any calculation, now called reverse-mode automatic differentiation. Paul Werbos applied it to neural networks in nineteen eighty-two. And in nineteen eighty-six, David Rumelhart, Geoffrey Hinton and Ronald Williams showed in Nature that it lets hidden layers learn useful features of their own, and made it famous."
+  ]
+ },
+ {
+  "id": "AI10 S13",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S13",
+  "scene_title": "What can go wrong: vanishing gradients",
+  "paragraphs": [
+   "So what can go wrong? Blame can fade away.",
+   "At every layer, blame is multiplied by a weight and by the neuron's slope, and a sigmoid's slope is never more than a quarter.",
+   "Here's episode nine's ten-layer sigmoid network, at its start. Each layer passes back only about a ninth of the blame it receives. By the first layer, less than a billionth of the output's blame is left. Those early knobs barely move, and that's why the network was stuck at fifty percent.",
+   "This is the vanishing gradient problem, analyzed by Sepp Hochreiter in nineteen ninety-one, and by Yoshua Bengio and colleagues in nineteen ninety-four. A ReLU's slope is one when it's active, so with ReLU and well-sized starting weights, the blame stays roughly level."
+  ]
+ },
+ {
+  "id": "AI10 S14",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S14",
+  "scene_title": "What can go wrong: exploding gradients",
+  "paragraphs": [
+   "The opposite can happen too. Start that same ReLU network with every weight twice as big, and each layer passes back twice as much blame. By the first layer, it's about a thousand times bigger than before, and the starting loss is eighty-seven. Steps that big overshoot, like episode three's too-high learning rate.",
+   "The fixes. Use ReLU, but watch its flat side: a dead ReLU has a slope of zero, so no blame gets through. Our little XOR network, with ReLU, got stuck from seventy-six of a hundred starts, mostly with a dead neuron. Start the weights at the right size, as papers in twenty ten and twenty fifteen worked out. Clip the gradient when it grows too big. And skip connections and normalization, coming in episodes eleven and twelve, help too."
+  ]
+ },
+ {
+  "id": "AI10 S15",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this yourself, in about twenty lines of PyTorch. The code is in the description.",
+   "It builds our one-neuron graph and gets the gradient three ways. By hand, multiplying the slopes: minus one point five. PyTorch's loss dot backward: minus one point five for w, and minus point five for b. And the nudge test: minus one point four nine nine nine, the same, up to the size of the nudge.",
+   "Then it calls backward again without zeroing, and the gradient doubles, to minus three."
+  ]
+ },
+ {
+  "id": "AI10 S16",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. What does backpropagation compute, and how is it different from gradient descent? And why can gradients vanish in a deep network? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI10 S17",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. Backpropagation computes the gradient of the loss with respect to every weight and bias. It runs forward, then applies the chain rule backward, layer by layer, reusing what it has already computed. That gets every gradient for the cost of a few forward passes, where nudging each weight would need one forward pass per weight.",
+   "Gradient descent, or another optimizer, then uses those gradients to update the weights. In PyTorch: zero the gradients, call backward, then step.",
+   "Gradients vanish because backprop multiplies by every layer's weights and activation slopes, and a sigmoid's slope is at most a quarter. ReLU, careful starting weights, and later, residual connections and normalization, keep the signal flowing.",
+   "To stand out, mention checking gradients with a nudge test, and that backprop is a special case of reverse-mode automatic differentiation."
+  ]
+ },
+ {
+  "id": "AI10 S18",
+  "episode": "AI10",
+  "episode_title": "Backpropagation: How Networks Learn",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. A network is a computational graph. Backprop sends the blame backward, multiplying by each local slope, and each weight's gradient is the blame at its end, times the value at its start. One backward pass gets every gradient, and gradient descent takes the step. Repeat, and XOR learns itself. But in deep stacks, blame can vanish, or explode.",
+   "We trained on just four examples. Real networks learn from millions, in small batches, with smarter steps, and graphics cards to do the math. That's episode eleven: training deep networks, and why GPUs.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI11 S01",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Last episode, a tiny network learned from four examples. Today, a real one: episode ten's digit reader, with three hundred thousand knobs, learning from about a thousand handwritten digits, thirty-two at a time.",
+   "With a learning rate of point one, the loss falls, step by step. Now change that one number, to five. The loss climbs, then explodes, and at step seventeen, it isn't a number at all. It's NaN.",
+   "That's a classic interview question: your training loss just turned into NaN. What happened, and what do you check first? Let's find out, and see why all this runs on graphics cards."
+  ]
+ },
+ {
+  "id": "AI11 S02",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode eleven: training deep networks, and why GPUs."
+  ]
+ },
+ {
+  "id": "AI11 S03",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S03",
+  "scene_title": "Epochs, batches and steps",
+  "paragraphs": [
+   "Real training doesn't look at every example before each step. It shuffles the data, cuts it into mini-batches, and takes one step per batch.",
+   "Our one thousand seventy-seven training images, in batches of thirty-two, make thirty-four steps. One full pass is an epoch, and each step is called an iteration. So ten epochs here are three hundred forty steps.",
+   "Every step is episode ten's loop: zero the gradients, a forward pass, loss dot backward, and the optimizer's step."
+  ]
+ },
+ {
+  "id": "AI11 S04",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S04",
+  "scene_title": "How big a batch?",
+  "paragraphs": [
+   "How big should a batch be? Here's plain gradient descent, three ways, ten epochs each.",
+   "The whole training set per step: each step is exact, but there's only one per epoch, and the loss barely moves: two point three one to two point two two.",
+   "One image per step: a thousand seventy-seven noisy steps per epoch, each pointing only loosely downhill. The loss jumps around, even back up to two point oh eight.",
+   "Thirty-two per step sits in between: the loss falls to point one eight. And the computer handles a batch in one go: an epoch took seventy-three milliseconds on our CPU, against eight hundred thirty-five, one image at a time."
+  ]
+ },
+ {
+  "id": "AI11 S05",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S05",
+  "scene_title": "Momentum",
+  "paragraphs": [
+   "Next, smarter steps. Remember episode three's long, narrow valley? Steep across, almost flat along the floor. Here's a made-up one, a hundred times more curved across than along.",
+   "Plain gradient descent bounces from wall to wall, and crawls along the floor. Push its learning rate past point five, and it bounces right out. Even at its best setting, it takes a hundred thirty-four steps to settle.",
+   "Momentum adds each new slope to nine-tenths of the last step, like a heavy ball rolling. The swings fade, the speed builds along the floor, and it settles in sixty-three steps. Boris Polyak described it in nineteen sixty-four."
+  ]
+ },
+ {
+  "id": "AI11 S06",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S06",
+  "scene_title": "Adam",
+  "paragraphs": [
+   "Adam goes further, giving every knob its own step size. It keeps a running average of each knob's slope, like momentum, and of how big that slope has been, then divides one by the other. So steep and gentle knobs take similar steps, and it settles in fifty-six.",
+   "On the digits, at the same learning rate, momentum leaves plain gradient descent far behind, and Adam, at its usual setting, is fastest of all. It's from twenty fourteen, and a common default.",
+   "But tune each one's learning rate, and all three land within a point. On some tasks, well-tuned SGD with momentum even generalizes better."
+  ]
+ },
+ {
+  "id": "AI11 S07",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S07",
+  "scene_title": "The learning rate",
+  "paragraphs": [
+   "All of them still need a learning rate, often called the single most important setting. Episode three showed why: too small crawls, too big diverges. Here it is for real.",
+   "At point zero one, the loss crawls. At point one, it falls nicely. At two, the network breaks, and ends no better than guessing. At five, the loss passes a hundred by step nine, ten billion by step eleven, and at step seventeen, it's NaN.",
+   "Same network, same data, same start. One number changed."
+  ]
+ },
+ {
+  "id": "AI11 S08",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S08",
+  "scene_title": "Warmup and decay",
+  "paragraphs": [
+   "So real training changes the learning rate as it goes, as episode three promised. A popular recipe: warm up, then decay.",
+   "Take Adam at a learning rate of point one, a hundred times its usual setting. Held constant, its first step throws the loss from two point three to a hundred forty-six, and twenty epochs later, it's stuck at sixty-four percent. Decay alone, along a cosine curve, still spikes, and reaches ninety-one.",
+   "Now warm up: raise the rate in a straight line over the first epoch, then decay. No big spike, and ninety-seven percent. Warmup took off in twenty seventeen, with large-batch training and the Transformer."
+  ]
+ },
+ {
+  "id": "AI11 S09",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S09",
+  "scene_title": "Starting weights and normalization",
+  "paragraphs": [
+   "Deep networks also need a healthy signal through every layer. Episode ten covered the starting weights' size. They must also be random: give every weight and bias the same value, and all five hundred twelve neurons in a layer get the same gradient, stay identical, and learn nothing.",
+   "Episode nine's ten-layer sigmoid network was stuck at fifty percent, with less than a billionth of the blame reaching its first layer. Add batch normalization: after each layer's weighted sum, rescale every neuron's values across the batch to a standard size. Now the first layer gets four times the output's blame, and by pass fifty, it's ninety-nine percent right. Layer normalization does this within each example, and it's the kind inside transformers."
+  ]
+ },
+ {
+  "id": "AI11 S10",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S10",
+  "scene_title": "Overfitting: early stopping and dropout",
+  "paragraphs": [
+   "A network this big can also memorize, episode five's overfitting. Train it on just two hundred images, and the training loss heads to zero, but the validation loss bottoms out at epoch twenty-four, then climbs back up.",
+   "The simplest fix is early stopping: keep the weights from the best validation epoch, the guard boosting used in episode seven.",
+   "Another is dropout: on every training step, each hidden neuron is switched off with a fifty-fifty chance, so none can lean on any other. Here, the validation loss bottoms out lower, and later, from all three starts we tried. But dropout is only for training: call model dot eval, and it's off."
+  ]
+ },
+ {
+  "id": "AI11 S11",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S11",
+  "scene_title": "Why GPUs: it's all matrix multiplies",
+  "paragraphs": [
+   "Now, the hardware. Almost all of this is matrix multiplication. A batch is a tensor, a grid of numbers, thirty-two images by sixty-four pixels, and each layer multiplies it by a grid of weights: nine point six million multiply-adds per batch, and about twice that going backward.",
+   "A CPU has a few powerful cores; ours has sixteen. A graphics card has thousands of simple ones: NVIDIA lists three thousand seventy-two on our laptop's GPU, fed by much faster memory.",
+   "So we timed one multiply: two grids, eight thousand one hundred ninety-two on a side, over half a trillion multiply-adds. Sixteen CPU cores took two point nine seconds. The GPU took under a fifth of a second, about fifteen times faster."
+  ]
+ },
+ {
+  "id": "AI11 S12",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S12",
+  "scene_title": "When the GPU loses",
+  "paragraphs": [
+   "But at small sizes, the GPU loses: every operation has a fixed start-up cost, and data has to cross over to the card first. For a sixty-four by sixty-four multiply, our CPU was about three times faster. From a hundred twenty-eight on a side, the GPU pulls ahead.",
+   "Training is the same. An epoch of episode nine's little digit reader took thirty-nine milliseconds on the GPU, and seventeen on a single CPU core. Our three-hundred-thousand-knob network ran one and a half times faster there, and a wide one, with seventeen million knobs, fourteen times faster.",
+   "In two thousand nine, a Stanford team trained networks up to seventy times faster on graphics cards, and in twenty twelve, AlexNet trained on two, as we'll see in episode twelve."
+  ]
+ },
+ {
+  "id": "AI11 S13",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S13",
+  "scene_title": "What can go wrong: the loss goes NaN",
+  "paragraphs": [
+   "Back to our NaN. At a learning rate of five, every step overshot, and the weights grew, to numbers thirty-four digits long by step seventeen. Then the network's scores passed the largest number a thirty-two-bit float can hold, about three point four times ten to the thirty-eighth, and became infinity.",
+   "To turn scores into a loss, softmax first subtracts each image's largest score. Infinity minus infinity is not a number: NaN. And NaN spreads. One backward pass later, forty-five thousand gradients were NaN, and a step later, nearly nine in ten weights."
+  ]
+ },
+ {
+  "id": "AI11 S14",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S14",
+  "scene_title": "What can go wrong: debugging, and expensive runs",
+  "paragraphs": [
+   "So how do you debug it? Log the loss and gradient size every step, to catch the climb before the crash. PyTorch's anomaly detection names the operation: here, the log softmax. Then lower the learning rate: at point one, this run is fine. Warmup alone only delayed the NaN, and clipping stopped it, but nothing was learned. And check for a log of zero, or bad data.",
+   "At scale, it's expensive. When Meta's hundred-seventy-five-billion-parameter model diverged in training, on nine hundred ninety-two GPUs, the team lowered the learning rate and restarted from an earlier checkpoint. Google's PaLM hit about twenty loss spikes. So big runs save checkpoints."
+  ]
+ },
+ {
+  "id": "AI11 S15",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this yourself: under forty lines of PyTorch, in under a minute on a laptop CPU. The code is in the description.",
+   "It trains our three-hundred-thousand-knob network on the digits for twenty epochs: shuffled batches of thirty-two, Adam, and dropout, switched on by model dot train and off by model dot eval. The best validation score, ninety-eight point nine percent, came at epoch eighteen, so it keeps those weights, and scores ninety-seven point three percent on the test set. A second script times your CPU against your GPU."
+  ]
+ },
+ {
+  "id": "AI11 S16",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. Your training loss suddenly turns into NaN. What are the likely causes, and how do you debug it? And why do we train on GPUs? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI11 S17",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. A NaN usually means something overflowed to infinity, or zero was divided by zero. Most often, the learning rate is too high: the loss and weights blow up until infinity minus infinity gives NaN. Other causes: a log of zero, bad data, or sixteen-bit overflow.",
+   "To debug, log the loss and gradient norm every step, find the first bad step, and check its batch. Then lower the learning rate, add warmup or clipping, and use losses that take raw scores, which are numerically stable.",
+   "GPUs help because training is mostly big matrix multiplies, run in parallel on thousands of cores with fast memory. For tiny models, launch and transfer overhead can make them slower.",
+   "To stand out, add that clipping can hide a NaN without fixing its cause."
+  ]
+ },
+ {
+  "id": "AI11 S18",
+  "episode": "AI11",
+  "episode_title": "Training Deep Networks (and Why GPUs)",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. Training shuffles the data into mini-batches: one step per batch, one epoch per pass. Momentum and Adam take smarter steps, and the learning rate, warmed up and decayed, still matters most. Normalization keeps the signal flowing, dropout and early stopping fight memorizing, and too big a step ends in NaN. Under it all are matrix multiplies, which is why graphics cards win, once the work is big enough.",
+   "So far, our networks have read each image as a flat list of sixty-four numbers. Next, they learn to see shapes. That's episode twelve: how machines see, with convolutional networks.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI12 S01",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Last episode, our digit reader saw every image as a flat list of sixty-four numbers, and scored ninety-seven point three percent. Now move every test digit one pixel to the right. To you, nothing changed. To the network, a lot did: it falls to forty-seven percent.",
+   "A convolutional network, with about a fifteenth of the knobs, scores ninety-eight percent. Shift the digits, and it still scores ninety-eight.",
+   "That's a classic interview question: why do convolutional networks beat fully connected ones on images? Let's see how machines see, and then, how to fool them."
+  ]
+ },
+ {
+  "id": "AI12 S02",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode twelve: how machines see, with convolutional networks."
+  ]
+ },
+ {
+  "id": "AI12 S03",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S03",
+  "scene_title": "Images as numbers",
+  "paragraphs": [
+   "To a computer, an image is a grid of numbers. Our seven is eight by eight, each pixel an ink level from zero to sixteen. A color photo is three grids, red, green and blue, each from zero to two hundred fifty-five. This one holds over eight hundred thousand numbers.",
+   "A flat network has two problems with that. Size: one layer of five hundred twelve neurons, on even a small crop of this photo, needs seventy-seven million knobs. And it never knows which pixels are neighbors. Scramble every image's pixels the same way, and our flat network learns just as well: ninety-seven point six percent. To it, a picture is just a list."
+  ]
+ },
+ {
+  "id": "AI12 S04",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S04",
+  "scene_title": "Convolution: a filter slides",
+  "paragraphs": [
+   "A convolutional network looks at small patches instead. Here's a filter: a three-by-three grid of weights, minus one down the left, plus one down the right. Lay it on part of the seven, multiply each pixel by the weight on top of it, and add the nine products: sixteen, plus ten, plus fifteen, is forty-one. Right side inky, left side blank: that's a vertical edge.",
+   "Now slide the filter across the image, one pixel at a time, row by row. Each stop gives one number, and together they make a new, smaller grid, a feature map. It's high along a stroke's left edge, and negative along its right edge."
+  ]
+ },
+ {
+  "id": "AI12 S05",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S05",
+  "scene_title": "Filters, padding and stride",
+  "paragraphs": [
+   "Change the weights, and the filter finds something else. Turn it on its side, and it finds horizontal edges, like the seven's crossbar. Make all nine weights one-ninth, and it blurs. On a patch of the photo, the same three filters pick out the tower's columns, its roof lines, and a softer copy.",
+   "The map is also smaller: an eight-by-eight image gave six-by-six. Pad the border with zeros, and it stays eight. Jump two pixels per step, a stride of two, and it halves, to four. The rule: the input, plus twice the padding, minus the filter size, divided by the stride, plus one."
+  ]
+ },
+ {
+  "id": "AI12 S06",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S06",
+  "scene_title": "Weight sharing",
+  "paragraphs": [
+   "The key: one filter slides everywhere. That's weight sharing: one edge detector, nine weights, reused at every position, so it finds an edge wherever it is. Move the seven one pixel right, and its feature map moves right too, with the same numbers.",
+   "So a layer needs very few knobs. Our first layer has thirty-two filters, and just three hundred twenty knobs.",
+   "The idea came from biology. In nineteen fifty-nine, Hubel and Wiesel found cells in a cat's visual cortex that respond to lines and edges at one particular angle. Fukushima built a network on that idea in nineteen eighty, and in nineteen eighty-nine, Yann LeCun's team trained one with backpropagation to read zip codes."
+  ]
+ },
+ {
+  "id": "AI12 S07",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S07",
+  "scene_title": "ReLU, pooling, and our CNN",
+  "paragraphs": [
+   "After each convolution comes a ReLU, which zeroes the negatives, and often pooling: keep only the largest value in each two-by-two block. The map halves, and keeps its strongest signals.",
+   "Now our digit network. Two convolution layers: thirty-two filters, then sixty-four. Then each of the sixty-four maps is pooled down to its single largest value. Did this pattern appear anywhere? Then come ten scores. That's under twenty thousand knobs, and ninety-eight percent on the test set. Move every digit one pixel sideways, and it still scores ninety-eight. The flat network drops to forty-five or forty-seven."
+  ]
+ },
+ {
+  "id": "AI12 S08",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S08",
+  "scene_title": "ImageNet and AlexNet",
+  "paragraphs": [
+   "Convolutional networks stayed small until the data and the hardware caught up. In two thousand nine, Fei-Fei Li and colleagues released ImageNet: millions of labeled photos. Its yearly competition used a thousand classes and about one point three million training images.",
+   "In twenty twelve came AlexNet, from Alex Krizhevsky, Ilya Sutskever and Geoffrey Hinton. It had five convolution layers, sixty million knobs, ReLU and dropout, and it trained for five to six days on two graphics cards, as episode eleven promised. Their entry missed the right answer in its top five guesses fifteen point three percent of the time. The runner-up: twenty-six point two. Then networks got deeper, fast."
+  ]
+ },
+ {
+  "id": "AI12 S09",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S09",
+  "scene_title": "Inside ResNet-18",
+  "paragraphs": [
+   "Let's open one up: ResNet-eighteen, from the same family as ImageNet's twenty fifteen winner, with eleven point seven million knobs. On our photo of Beijing's Summer Palace, its top guess is a bell cote, a small shelter for bells on a roof, at fifty-four percent, then palace, at thirty-one. On the flower, it has to pick from its thousand classes: honeycomb, sixty-six percent.",
+   "Its first layer has sixty-four filters, each seven by seven pixels, in color. Nobody designed them; training found them. Many are edges at different angles, others are blobs of color, much like Hubel and Wiesel's cells. Eight ended up nearly blank."
+  ]
+ },
+ {
+  "id": "AI12 S10",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S10",
+  "scene_title": "The feature hierarchy",
+  "paragraphs": [
+   "Stage by stage, the maps shrink, from two hundred twenty-four pixels across to seven, while their number grows, from three colors to five hundred twelve. Early maps light up on edges. Deeper ones respond to textures, then to parts of objects, and each cell sees more of the photo. By the last stage, one cell's view is wider than the whole image.",
+   "Here, the three last-stage maps that push hardest for bell cote light up right on the tower. Finally, each map is averaged to one number, and a last layer turns those five hundred twelve numbers into a thousand scores."
+  ]
+ },
+ {
+  "id": "AI12 S11",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S11",
+  "scene_title": "Skip connections",
+  "paragraphs": [
+   "Deeper should be better, but it wasn't. In twenty fifteen, a team at Microsoft Research showed a fifty-six-layer network with higher training error than a twenty-layer one. Not overfitting: the deeper one was simply harder to train. We saw it too, even with batch normalization.",
+   "Their fix was the skip connection: each block adds its input back to its output. A block only has to learn a change, and the blame gets a direct path backward. Our thirty-two-layer plain network, without normalization, passed less than a trillionth of the blame to its first layers, and learned nothing. With skips, it reached ninety-one percent. Their ResNets, up to a hundred fifty-two layers deep, won ImageNet in twenty fifteen."
+  ]
+ },
+ {
+  "id": "AI12 S12",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S12",
+  "scene_title": "Transfer learning",
+  "paragraphs": [
+   "Transfer learning reuses a trained network: freeze its layers and train only a new last layer on your own few labeled images, or fine-tune them all, gently.",
+   "It works best when your images look like the ones it learned from. Ours don't: they're blocky, eight-by-eight digits. With ten labeled examples of each digit, ResNet's frozen ImageNet features scored about eighty-four percent, and fine-tuning all its knobs, ninety-three. Our tiny CNN, trained from scratch on the same hundred images, scored ninety-six. That fits a twenty fourteen study: the further the new task is from the old, the less the features transfer."
+  ]
+ },
+ {
+  "id": "AI12 S13",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S13",
+  "scene_title": "What can go wrong: noise you can't see",
+  "paragraphs": [
+   "Now, the attacker. In episode ten, backpropagation found how to nudge each weight to lower the loss. Run it one step further, back to the pixels, and it tells you how to nudge each pixel to change the answer.",
+   "We picked a target, giant panda, and nudged every color value of our Summer Palace photo a tiny step toward it, twenty times, never by more than two levels out of two hundred fifty-five. To us, the photo looks the same. ResNet-eighteen now says giant panda, ninety-nine point nine nine percent sure.",
+   "And it's not just any noise: random changes of the same size still leave it saying bell cote."
+  ]
+ },
+ {
+  "id": "AI12 S14",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S14",
+  "scene_title": "What can go wrong: why it works, and what helps",
+  "paragraphs": [
+   "It isn't just our model. In twenty thirteen, researchers found such hardly visible changes, and in twenty fourteen, Ian Goodfellow's team turned a panda into a gibbon, ninety-nine point three percent sure, with a single step. On our photo, one step turned bell cote into palace.",
+   "Each change is tiny, but there are a hundred fifty thousand of them, all pushing the same way. And it works in the physical world: in twenty eighteen, stickers made a road-sign classifier read a stop sign as a speed-limit sign.",
+   "The best-known defense is adversarial training: attack your own model while it learns. It helps, but it's expensive, and still no complete fix."
+  ]
+ },
+ {
+  "id": "AI12 S15",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this yourself: under thirty lines of PyTorch, in well under a minute on a laptop CPU. The code is in the description.",
+   "It loads ResNet-eighteen with its ImageNet weights, prints its top five guesses for both photos, follows a photo through the stages, from two hundred twenty-four pixels across down to seven, and saves the sixty-four first-layer filters as an image. A second script has everything else in this episode, including the attack."
+  ]
+ },
+ {
+  "id": "AI12 S16",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. Why do convolutional networks beat fully connected ones on images? How many knobs does a convolution layer have? And what do skip connections fix? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI12 S17",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. A convolution layer slides small filters over the image, so it sees neighboring pixels together, and it shares the same weights at every position: far fewer knobs, and a pattern is found wherever it appears. The count is filter height times width times input channels, plus one bias, times the number of filters. Three by three, from thirty-two channels to sixty-four, is eighteen thousand four hundred ninety-six. Pooling and depth add tolerance to small shifts, and build up from edges to objects.",
+   "Skip connections add each block's input to its output. They fix degradation, where deeper plain networks train worse, and give gradients a direct path back.",
+   "To stand out, add that downsampling breaks shift invariance. With one two-by-two pool, our CNN fell from ninety-eight to eighty-four percent on the one-pixel shift."
+  ]
+ },
+ {
+  "id": "AI12 S18",
+  "episode": "AI12",
+  "episode_title": "How Machines See: Convolutional Networks",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. To a network, an image is a grid of numbers. A convolution slides a small filter over it to make a feature map, and sharing that filter everywhere keeps the knobs few. With ReLU, pooling and depth, the layers build up from edges to objects. Skip connections let networks go over a hundred layers deep, and transfer learning reuses them when the new images look like the old. But a tiny, well-aimed nudge can still fool them.",
+   "So far, our networks learned from labeled examples. Next, one learns by trial and error, from rewards. That's episode thirteen: learning by reward, with reinforcement learning.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI13 S01",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Last episode ended with a little agent on a four-by-four grid. Here it is for real: a frozen lake. Reach the goal, and you get one point. Fall in a hole, and you get nothing. And the ice is slippery: press right, and you only go right one time in three.",
+   "Moving at random, it reaches the goal eighteen times in a thousand. After ten thousand tries, it reaches it seventy-four percent of the time, with some moves that look plain wrong.",
+   "That's a classic interview question: how does an agent learn from rewards alone, and why must it explore?"
+  ]
+ },
+ {
+  "id": "AI13 S02",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode thirteen: learning by reward, with reinforcement learning."
+  ]
+ },
+ {
+  "id": "AI13 S03",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S03",
+  "scene_title": "Agent and environment",
+  "paragraphs": [
+   "Reinforcement learning has two parts: an agent, and an environment. At each step, the agent sees a state, here, which of the sixteen tiles it's on. It picks an action: left, down, right or up. The environment answers with a new state, and a reward.",
+   "As episode two put it, there are no right answers to copy, just a score. Here, the only reward is one point at the goal, and every other move pays zero. So the agent can't tell a good move from a bad one until, many moves later, it reaches the goal, or doesn't."
+  ]
+ },
+ {
+  "id": "AI13 S04",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S04",
+  "scene_title": "Reward, return and discount",
+  "paragraphs": [
+   "What the agent maximizes isn't the next reward, but the return: the sum of the rewards still to come. Usually, it's discounted: each step further away counts a little less, by a factor called gamma. With gamma at zero point nine nine, a point ten moves away is worth zero point nine one now. With gamma at zero point nine, it's worth zero point three nine. A low gamma makes an agent short-sighted.",
+   "And when the point finally arrives, which of the moves before it earned it? That's the credit assignment problem."
+  ]
+ },
+ {
+  "id": "AI13 S05",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S05",
+  "scene_title": "Policy, value and Bellman's equation",
+  "paragraphs": [
+   "The agent's strategy is called a policy: which move to make on each tile. And the value of a tile is the return you can expect from there, playing well.",
+   "Richard Bellman's equation, from his nineteen fifty-seven book on dynamic programming, ties them together: a tile's value is what the best move pays on average, the reward plus the discounted value of wherever you land. Next to the goal, pressing down is worth zero point eight six.",
+   "Knowing the slip odds, you can solve these equations by sweeping through them until they settle. On this ice, the best possible policy reaches the goal seventy-four percent of the time within a hundred moves."
+  ]
+ },
+ {
+  "id": "AI13 S06",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S06",
+  "scene_title": "Q-learning",
+  "paragraphs": [
+   "But our agent doesn't know those slip odds. It has to learn from experience. That's model-free learning, and the classic method is Q-learning, from Chris Watkins's PhD thesis in nineteen eighty-nine.",
+   "Instead of one value per tile, it keeps a Q-value for every tile and move: sixty-four numbers, all starting at zero. After each move, it updates one of them. The target is the reward it just got, plus gamma times the best Q-value where it landed. Then it moves the old value a small step toward that target, a tenth of the way."
+  ]
+ },
+ {
+  "id": "AI13 S07",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S07",
+  "scene_title": "One update, by hand",
+  "paragraphs": [
+   "Here's a real update from our run. In episode one hundred two, the agent finally gets lucky. On the tile next to the goal, it presses up, slips sideways, and lands on the goal. Reward: one. The target is one, so that Q-value moves from zero to zero point one.",
+   "Forty-nine episodes later, from the tile above, it slips down onto that same tile. No reward this time, but the landing tile is now worth something. The target is zero point nine nine times zero point one. So value flows backward, one tile at a time, from the goal toward the start."
+  ]
+ },
+ {
+  "id": "AI13 S08",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S08",
+  "scene_title": "Explore or exploit?",
+  "paragraphs": [
+   "Which move should it make while it learns? If it always picks the best move so far, it never learns anything. At the start, every Q-value is zero, so it always takes the first move, left. And pressing left never moves you right. In ten thousand episodes, it doesn't reach the goal once. Break the ties at random, and it stumbles onto the goal in episode fifty-six, then sticks with that clumsy route: three percent.",
+   "That's exploration versus exploitation. The usual fix is epsilon-greedy: with probability epsilon, make a random move. Ours starts at one, all random, and shrinks after every episode, down to one percent."
+  ]
+ },
+ {
+  "id": "AI13 S09",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S09",
+  "scene_title": "What it learned",
+  "paragraphs": [
+   "Here's the learning curve. In the first two thousand episodes, still exploring a lot, it reaches the goal thirteen percent of the time. From episode four thousand on, about seventy. Switch off exploring and test it: seven thousand three hundred eighty-four goals in ten thousand games. It matches the best possible policy, move for move.",
+   "And look at those moves. On this tile, with a hole to its right, it presses left, into the wall. Then it stays put or slips up or down, but never into the hole. Here, beside another hole, it presses away from it. On slippery ice, the safe way forward is often sideways."
+  ]
+ },
+ {
+  "id": "AI13 S10",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S10",
+  "scene_title": "Policy gradients",
+  "paragraphs": [
+   "Q-learning learns values, then picks the best move. Policy-gradient methods learn the policy itself: a probability for each move on each tile. The simplest is Reinforce, from Ronald Williams in nineteen ninety-two. After a winning episode, it nudges up the probability of every move it made: episode ten's blame flowing backward, and episode three's gradient, climbing toward more reward.",
+   "On the tile beside the hole, pressing left starts at a quarter, and passes ninety percent within three thousand episodes. But overall it learned more slowly: after twenty thousand episodes, it reached the goal just over half the time. Many systems combine both: an actor that picks moves, and a critic that values them."
+  ]
+ },
+ {
+  "id": "AI13 S11",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S11",
+  "scene_title": "From a table to a network",
+  "paragraphs": [
+   "A table works for sixteen tiles. But an Atari screen is two hundred ten by one hundred sixty pixels, in a hundred twenty-eight colors: the number of possible screens has over seventy thousand digits.",
+   "So DeepMind replaced the table with episode twelve's convolutional network. It reads the screen, and outputs a Q-value for each joystick move. Two tricks kept it stable: experience replay, learning from a shuffled memory of past moves, and a target network, a copy that's updated only now and then. In twenty fifteen, seeing just the pixels and the score, with the same design and settings for all forty-nine games, it played at a level comparable to a professional human games tester."
+  ]
+ },
+ {
+  "id": "AI13 S12",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S12",
+  "scene_title": "AlphaGo",
+  "paragraphs": [
+   "Go was harder still. DeepMind's AlphaGo used two of episode nine's networks: a policy network, to suggest promising moves, and a value network, to judge who's winning. As episode two said, it learned from human expert games first, then got stronger by playing against itself, and searched ahead before every move.",
+   "In October twenty fifteen, it beat the European champion, Fan Hui, five games to zero. In March twenty sixteen, in Seoul, it beat Lee Sedol, one of the world's best players, four games to one."
+  ]
+ },
+ {
+  "id": "AI13 S13",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S13",
+  "scene_title": "Move 37 and self-play",
+  "paragraphs": [
+   "In game two came move thirty-seven. One commentator double-checked his screens, to see if there had been a mistake. By AlphaGo's own estimate, a human would play that move about one time in ten thousand, and it helped win the game. In game four, Lee Sedol answered with move seventy-eight, just as unlikely, and won.",
+   "In twenty seventeen, AlphaGo Zero skipped human games entirely. It learned only by playing itself, and after three days, it beat the version that beat Lee Sedol, a hundred games to zero. We tried self-play on tic-tac-toe. After a hundred thousand games against itself, our little learner drew every game against a perfect player."
+  ]
+ },
+ {
+  "id": "AI13 S14",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S14",
+  "scene_title": "What can go wrong: reward hacking",
+  "paragraphs": [
+   "Now, what can go wrong. An agent optimizes exactly the reward you give it, not the one you meant. In twenty sixteen, OpenAI showed an agent in a boat-racing game that paid points for hitting targets along the course. It found a lagoon, and went round and round, hitting the same three targets as they came back. It caught fire, crashed, went the wrong way, and still scored about twenty percent more than human players.",
+   "We built a tiny made-up track. Targets pay one point, the finish pays ten. Our Q-learner found the lagoon and circled it: thirty-six points in a hundred moves, and it never finished. Pay only for finishing, and it races straight to the line. As episode six warned: optimize the wrong score, and you get exactly that."
+  ]
+ },
+ {
+  "id": "AI13 S15",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this yourself: about forty lines of Python, with Gymnasium and NumPy, in a few seconds on a laptop. The code is in the description.",
+   "It makes the lake, trains a Q-table for ten thousand episodes, and prints the learning curve, the best move and score for every tile, and the result of ten thousand test games. A second script has everything else in this episode, including the boat."
+  ]
+ },
+ {
+  "id": "AI13 S16",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. What's the difference between reward, return and value? How does Q-learning update its table? And why does the agent have to explore? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI13 S17",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. A reward is what one step pays. The return is the sum of the rewards to come, discounted by gamma. A state's value is the return you expect from there, and a Q-value is the same for a state and a move.",
+   "Q-learning moves each Q-value toward the reward plus gamma times the best Q-value of the next state, by a small learning rate. And the agent must explore, or a move it never tries can never prove its worth. Epsilon-greedy explores at random, less and less over time.",
+   "To stand out, say that Q-learning is off-policy: it learns the best policy's values, whatever moves it makes. Ours moved completely at random for ten thousand episodes, reached the goal about one percent of the time, and still learned the best policy. Sarsa, by contrast, is on-policy."
+  ]
+ },
+ {
+  "id": "AI13 S18",
+  "episode": "AI13",
+  "episode_title": "Learning by Reward: Reinforcement Learning",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. In reinforcement learning, an agent acts, and learns from rewards, by trial and error. It aims for the discounted return, and values say how much return to expect. Q-learning learns them from experience, one update at a time, and has to explore to learn at all. Policy gradients learn the moves directly. Networks replaced the tables, and self-play helped AlphaGo beat one of the world's best players. But an agent chases the reward you wrote, not the one you meant.",
+   "We'll see in episode seventeen how reinforcement learning from human feedback helped turn a language model into a chatbot. Next, a new act begins: language. That's episode fourteen: words as numbers, with tokens and embeddings.",
+   "This is Just Known. From unknown, to known."
+  ]
+ },
+ {
+  "id": "AI14 S01",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S01",
+  "scene_title": "Cold open",
+  "paragraphs": [
+   "Last episode ended on this word: strawberry. Count its r's. There are three. Yet for a while, many chatbots got this wrong, and researchers wrote papers about it.",
+   "Here's the catch: a language model never sees the letters. GPT-2 splits strawberry into three pieces, st, raw and berry, and each piece is just an ID number. Then each ID is swapped for a long list of numbers the model has learned.",
+   "That's a classic interview question: what are tokens and embeddings, and why can't a model simply see the letters?"
+  ]
+ },
+ {
+  "id": "AI14 S02",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S02",
+  "scene_title": "Title",
+  "paragraphs": [
+   "This is Just Known. From unknown, to known. Episode fourteen: words as numbers, with tokens and embeddings."
+  ]
+ },
+ {
+  "id": "AI14 S03",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S03",
+  "scene_title": "Text into numbers",
+  "paragraphs": [
+   "A neural network only does arithmetic: numbers in, numbers out, as in episode nine. So text has to become numbers, piece by piece.",
+   "One per character keeps the list tiny, but the sequences get long: the narration of our first thirteen episodes is a hundred thirty-three thousand characters. One per word makes sequences short, but the list never ends, and any new word is simply unknown. Subwords sit in between: common words stay whole, and rare ones are built from pieces. GPT-2 reads our narration as about thirty-one thousand tokens."
+  ]
+ },
+ {
+  "id": "AI14 S04",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S04",
+  "scene_title": "Tokens and the vocabulary",
+  "paragraphs": [
+   "Episode one showed GPT-2's tokens: why is the sky blue becomes six of them. Each has an ID, its place in a fixed list called the vocabulary. GPT-2's has fifty thousand two hundred fifty-seven entries.",
+   "A word's leading space is part of its token, and that matters. In the middle of a sentence, with its space, strawberry is a single token. On its own, it's three: st, raw and berry. Capitalized, the first piece changes. In capitals, it's four different tokens. Same word, different numbers."
+  ]
+ },
+ {
+  "id": "AI14 S05",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S05",
+  "scene_title": "Byte pair encoding",
+  "paragraphs": [
+   "GPT-2's list was built with byte pair encoding. Philip Gage described it in nineteen ninety-four, as a way to compress files. In twenty sixteen, Rico Sennrich and colleagues used it to split rare words into pieces for translation.",
+   "We ran it ourselves, on the narration of our first thirteen episodes. Start with single letters. Count every pair of neighbors, merge the most common pair into a new token, and repeat. The first merge is t and h, seen twenty-seven hundred times. Fourth, t h and e merge into the word the. After a hundred merges, learning is two tokens. After two hundred, it's one. Strawberry never appears in our text, yet it still splits, into five pieces the tokenizer knows."
+  ]
+ },
+ {
+  "id": "AI14 S06",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S06",
+  "scene_title": "How big a vocabulary?",
+  "paragraphs": [
+   "Each merge makes the text shorter. With just twenty-six letters, our words take four point four tokens each. After a thousand merges, one point three. That's the trade-off: a bigger vocabulary means shorter sequences, but a bigger table to learn, and rare tokens get little practice.",
+   "GPT-2 starts from the two hundred fifty-six possible byte values, then adds fifty thousand merges. Any text is bytes, so it never meets an unknown symbol: a strawberry emoji becomes three tokens. A fixed list of word pieces can meet one: the WordPiece tokenizer from Google's BERT, which the small model we'll use later also uses, turns that emoji into unknown. Newer models use bigger lists: Qwen three's has about a hundred fifty-two thousand."
+  ]
+ },
+ {
+  "id": "AI14 S07",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S07",
+  "scene_title": "From ID to embedding",
+  "paragraphs": [
+   "An ID is just a name tag: token eighteen thirty-one isn't bigger or better than token three hundred one. So each ID picks one row from a table of learned numbers. GPT-2's table has fifty thousand two hundred fifty-seven rows, one per token, and seven hundred sixty-eight columns: thirty-eight point six million numbers, nearly a third of the whole model.",
+   "In episode nine's terms, it's a layer of weights. Write the ID as a one-hot vector, all zeros except a single one, multiply it by the table, and out comes exactly that row. That's all an embedding layer is: a lookup. Like every other weight, it's learned with episode ten's backpropagation."
+  ]
+ },
+ {
+  "id": "AI14 S08",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S08",
+  "scene_title": "Meaning becomes geometry",
+  "paragraphs": [
+   "After training, each row is a point in a space with seven hundred sixty-eight directions, and tokens used in similar ways end up close together. These are GPT-2's real nearest neighbors. Strawberry's are its capitalized form, strawberries, then tomato, raspberry and peach. Seven's are six, eight and five. Monday's are the other days of the week.",
+   "To see it, we squeeze thirty-two rows down to two numbers, with episode eight's PCA. Nobody labeled them, yet numbers, animals, countries and fruits form four clumps. And for every one of the thirty-two words, its closest neighbor is in its own group."
+  ]
+ },
+ {
+  "id": "AI14 S09",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S09",
+  "scene_title": "Cosine similarity",
+  "paragraphs": [
+   "To measure closeness, we use cosine similarity: the angle between two arrows, whatever their lengths. Take the dot product, episode four's weighted sum, and divide by both lengths. One means the same direction, zero means unrelated, and minus one means opposite.",
+   "For GPT-2's cat and dog, that's five point seven six, divided by about three point two six times three point two one: a cosine of zero point five five. Cat and the: zero point two one.",
+   "Why ignore length? Row lengths vary, from about two and a half to six point three, and a raw dot product favors long ones. Scale every vector to length one, and the dot product is the cosine, and straight-line distance gives the same ranking."
+  ]
+ },
+ {
+  "id": "AI14 S10",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S10",
+  "scene_title": "Word2vec: king minus man plus woman",
+  "paragraphs": [
+   "This geometry rests on an old idea from linguistics: words that appear in similar contexts tend to have similar meanings. As J. R. Firth put it in nineteen fifty-seven, you shall know a word by the company it keeps.",
+   "In twenty thirteen, Tomas Mikolov and colleagues at Google built word to vec, a small network that learns word vectors from the words around them. Their famous example: king, minus man, plus woman, lands closest to queen. Stanford's Glove followed in twenty fourteen.",
+   "GPT-2's table wasn't trained for this, but we tried. Leave out the three input words, as the word to vec paper did, and queen comes first. Leave them in, and king itself wins. Paris minus France plus Italy is messier: Rome comes fifth."
+  ]
+ },
+ {
+  "id": "AI14 S11",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S11",
+  "scene_title": "Static vs contextual",
+  "paragraphs": [
+   "But a table gives each token one vector, whatever the sentence. The bank of a river and a bank for your money get the same row, so their cosine is exactly one. Word to vec and Glove are static like that too.",
+   "Context fixes it. After the six layers of a small sentence model called Mini L M, the money bank and the loan bank sit closer together, at zero point eight five, than either does to the river bank, below zero point eight. In episode sixteen, we'll see how attention turns these static vectors into context-aware ones."
+  ]
+ },
+ {
+  "id": "AI14 S12",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S12",
+  "scene_title": "Sentence embeddings",
+  "paragraphs": [
+   "What about whole sentences? In twenty nineteen, Sentence BERT fine-tuned BERT so that sentences with similar meanings get nearby vectors. Finding the closest pair among ten thousand sentences dropped from about sixty-five hours to about five seconds.",
+   "We'll use a small descendant, Mini L M, fine-tuned on over a billion sentence pairs. It gives each word piece a vector, averages them, which is called mean pooling, and scales the result to length one: three hundred eighty-four numbers per sentence.",
+   "I forgot my password, and I can't log in to my account, share only two small words, yet score zero point five five. I forgot my umbrella shares three words, and scores zero point three. That's search by meaning, the heart of episode twenty."
+  ]
+ },
+ {
+  "id": "AI14 S13",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S13",
+  "scene_title": "What can go wrong: tokenization quirks",
+  "paragraphs": [
+   "Now, what can go wrong. To count the r's in strawberry, a model has to know how its pieces are spelled: none in st, one in raw, two in berry. Ask GPT-2 how many r's are in strawberry, and the word arrives as a single token. A twenty twenty-four study found that most models failed when a letter appeared more than twice. How much of that is tokenization is still debated: in another study, splitting words into letters barely helped, while reasoning step by step helped most.",
+   "Numbers split into odd chunks: GPT-2 reads one, two, three, four, five, six, seven as one twenty-three, forty-five, sixty-seven. And other languages cost more: why is the sky blue is six GPT-2 tokens in English, thirty-one in Hindi, and eighteen in Japanese. You pay per token."
+  ]
+ },
+ {
+  "id": "AI14 S14",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S14",
+  "scene_title": "What can go wrong: bias baked in",
+  "paragraphs": [
+   "Embeddings also learn whatever their text contains, stereotypes included. In twenty sixteen, researchers found that word to vec vectors trained on Google News completed man is to computer programmer as woman is to homemaker, and warned that widely used embeddings can amplify such biases. A twenty seventeen study in Science found Glove vectors echoing a range of biases measured in people.",
+   "We ran a small probe on GPT-2's table. Nurse sits clearly closer to she than to he, and so does dancer. Engineer, doctor and architect sit almost exactly in between. A dozen words in one model is a noisy test; the published studies are the real evidence."
+  ]
+ },
+ {
+  "id": "AI14 S15",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S15",
+  "scene_title": "Try it yourself",
+  "paragraphs": [
+   "You can run this yourself: about thirty lines of Python, with PyTorch and Hugging Face's transformers library. The code is in the description.",
+   "It tokenizes strawberry with GPT-2: three tokens, holding zero, one and two r's. Then it embeds five sentences with Mini L M, averages and normalizes, and prints three cosines: zero point five five, zero point three, and zero point nine eight. That last pair is the dog bit the man, and the man bit the dog: same words, opposite meaning, nearly the same vector. Averaging blurs word order."
+  ]
+ },
+ {
+  "id": "AI14 S16",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S16",
+  "scene_title": "Interview corner: the question",
+  "paragraphs": [
+   "Interview corner. What's the difference between a token, a token ID and an embedding? Why do language models use subword tokens? And how would you measure whether two embeddings are similar? Pause here, and try answering in thirty seconds."
+  ]
+ },
+ {
+  "id": "AI14 S17",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S17",
+  "scene_title": "Interview corner: the answer",
+  "paragraphs": [
+   "Here's a strong answer. A token is a piece of text: a word, part of a word, or a byte. Its ID is its row number in the vocabulary. Its embedding is the learned vector in that row: a lookup, the same as a one-hot vector times a weight matrix, learned with the model.",
+   "Subwords balance vocabulary size against sequence length: common words stay whole, rare ones split into known pieces, and byte-level tokenizers never meet an unknown character. For similarity, use cosine: the dot product of normalized vectors.",
+   "To stand out, say that not every vector makes a good sentence embedding. Averaged GPT-2 states scored at least zero point nine eight on every pair we tried, even unrelated ones. Mini L M, trained for similarity, spread the same pairs from about zero to zero point nine eight."
+  ]
+ },
+ {
+  "id": "AI14 S18",
+  "episode": "AI14",
+  "episode_title": "Words as Numbers: Tokens & Embeddings",
+  "scene": "S18",
+  "scene_title": "Recap and next stop",
+  "paragraphs": [
+   "Let's recap. Text becomes tokens: subword pieces from a list learned by merging frequent pairs. Each token's ID picks a row from a learned table, its embedding, and tokens used alike end up close together, measured by cosine similarity. Sentence models turn a whole sentence into one vector, for search by meaning. But tokens hide the letters, and vectors carry the biases of their text.",
+   "Next, a network that reads words in order, one at a time, and tries to remember what came before. That's episode fifteen: memory in sequence, with RNNs and LSTMs.",
+   "This is Just Known. From unknown, to known."
+  ]
+ }
+]
