@@ -1,0 +1,184 @@
+
+== 0. the corpus and the vocabulary ==
+torch 2.14.1+cpu; threads 8
+corpus.txt: the narration of AI01-AI13; 133,415 characters, 22,969 words, 617 paragraphs (one per line)
+vocabulary: 73 distinct characters (sorted, as the hands-on numbers them): "\n !\"',-.0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+  space = id 1, newline = id 0, 'a' = id 47, 'z' = id 72
+split: trains on the first 120,415 characters; never trains on the last 13,000 (9.7% of the text), the 'unseen text'
+  the unseen text starts: "panda, ninety-nine point nine nine percent sure.\\nAnd it's not just any noise: random changes of the same size still leave it saying bell cote.\\nIt isn't just our"
+  'Just Known' as character ids: [30, 67, 65, 66, 1, 31, 60, 61, 69, 60]
+  'known' as character ids: [57, 60, 61, 69, 60]
+for comparison (AI14's tokens): GPT-2's tokenizer turns the same text into 30,665 tokens, 4.35 characters per token; so a character model takes 4.4 x as many steps
+  'This is Just Known.': 19 characters = 19 steps for a character model; GPT-2 tokens: ["This", " is", " Just", " Known", "."] = 5 steps
+
+== 1. one RNN cell by hand: order changes the memory (made-up word vectors, random weights rounded to 1 decimal) ==
+the cell: new memory h = tanh(Wx . x + Wh . h_old + b); memory size 3, word vectors of 2 numbers; h starts at 0
+word vectors (made up): {"dog": [1.2, -0.2], "bites": [-1.7, 0.5], "man": [-0.9, -1.1]}
+Wx (3 x 2): [[0.3, 0.7], [-0.6, -0.3], [-0.5, 0.1]]
+Wh (3 x 3): [[-0.4, 0.6, -0.5], [0.1, -0.3, 0.2], [-0.4, -0.8, 0.2]]
+b: [0.4, 0.3, 0.2]
+reading "dog bites man": [{"word": "dog", "sum": [0.62, -0.36, -0.42], "h": [0.5511, -0.3452, -0.3969]}, {"word": "bites", "sum": [0.0109, 1.2493, 1.0763], "h": [0.0109, 0.8481, 0.7918]}, {"word": "man", "sum": [-0.5314, 1.075, 0.0155], "h": [-0.4865, 0.7913, 0.0155]}]
+  average of the word vectors (a bag of words, no order): [-0.4667, -0.2667]
+reading "man bites dog": [{"word": "man", "sum": [-0.64, 1.17, 0.54], "h": [-0.5649, 0.8243, 0.493]}, {"word": "bites", "sum": [0.714, 0.9648, 0.7651], "h": [0.6132, 0.7464, 0.6441]}, {"word": "dog", "sum": [0.5005, -0.3938, -1.1336], "h": [0.4625, -0.3746, -0.8122]}]
+  average of the word vectors (a bag of words, no order): [-0.4667, -0.2667]
+worked: first step, first memory number: tanh(0.3 x 1.2 + 0.7 x -0.2 + (Wh . 0 = 0) + 0.4) = tanh(0.62) = 0.5511
+final memories differ by up to 1.1660; the bag-of-words averages are identical
+
+== 2. the hands-on run, step for step (char_lstm.py: LSTM, 128 memory numbers, Adam 0.003, 64 snippets of 101 characters per step, 1,500 steps) ==
+weights and biases: 94,697 (embedding 2,336, LSTM 82,944, output layer 9,417); training took 285 s on our laptop's CPU (timed on our machine)
+the four printed lines, as in output_char_lstm.txt:
+  step 0 | loss on unseen text 4.29 | "This is\n.Wf\n9zX pf1 mcwISkxUvV\nqWJ7? Wj,'Agaf5v ?9p4a9l9Ad8,VL88u::tN-.CD5QR-ngpT3J56\nPPTiN4R;IWkTW'50rdJ?euEWqCAqfS.onXZg;aKsw"
+  step 200 | loss on unseen text 1.96 | 'This is tiftez Ip treew the six five hourngal pourty-ont. Apled. Aet bight Rerep on ie gex the coters: dowe pois for. One necaw'
+  step 1,000 | loss on unseen text 1.56 | 'This is the bug so neuw the seventy percent fou confusers that cure forwer a neits the spists on this realed. So for on tone sw'
+  step 1,500 | loss on unseen text 1.55 | 'This is the buil is mecrose, simply deluce afo the called the blue: forwardap. That idea into one bias downhill for a networks '
+match with output_char_lstm.txt: True
+loss on unseen text, every 100 steps: [[0, 4.291], [100, 2.251], [200, 1.9588], [300, 1.8128], [400, 1.7328], [500, 1.6764], [600, 1.6391], [700, 1.6114], [800, 1.5847], [900, 1.5717], [1000, 1.564], [1100, 1.5563], [1200, 1.5572], [1300, 1.5453], [1400, 1.5468], [1500, 1.5524]]
+training loss, average of each block of 100 steps (step, average of the 100 steps before it): [[100, 2.7038], [200, 2.081], [300, 1.8292], [400, 1.6771], [500, 1.5723], [600, 1.4938], [700, 1.4362], [800, 1.3853], [900, 1.3431], [1000, 1.3135], [1100, 1.2794], [1200, 1.2474], [1300, 1.2286], [1400, 1.1994], [1500, 1.1797]]
+a random guess among 73 characters scores ln(73) = 4.2905
+  step 0: loss 4.2910 = as unsure as a fair pick among e^4.2910 = 73.04 characters
+  step 200: loss 1.9588 = as unsure as a fair pick among e^1.9588 = 7.09 characters
+  step 1,000: loss 1.5640 = as unsure as a fair pick among e^1.5640 = 4.78 characters
+  step 1,500: loss 1.5524 = as unsure as a fair pick among e^1.5524 = 4.72 characters
+samples (prompt 'This is', 120 characters, the same dice (seed 1) at every checkpoint):
+  step 0: "This is\n.Wf\n9zX pf1 mcwISkxUvV\nqWJ7? Wj,'Agaf5v ?9p4a9l9Ad8,VL88u::tN-.CD5QR-ngpT3J56\nPPTiN4R;IWkTW'50rdJ?euEWqCAqfS.onXZg;aKsw"
+  step 50: "This is tifthzi pon mewstk oue oWlil hou thaf pou prathand pare. iet biwe\n Ringith ther Tinth; ante Ifrde eup tory Saon tone sw"
+  step 100: "This is tiftez Ipon mewitk ound Wis  hours af pourpen laten, recuiet bigh oningith ther wilope citeis rdome pows forate tone sw"
+  step 200: "This is tiftez Ip treew the six five hourngal pourty-ont. Apled. Aet bight Rerep on ie gex the coters: dowe pois for. One necaw"
+  step 500: "This is times it find with over five how stapped, praintion, recoint oned one gits the seven, one bis realed. So for on to a sw"
+  step 1,000: "This is the bug so neuw the seventy percent fou confusers that cure forwer a neits the spists on this realed. So for on tone sw"
+  step 1,500: "This is the buil is mecrose, simply deluce afo the called the blue: forwardap. That idea into one bias downhill for a networks "
+
+== 3. the memory, unrolled: the trained LSTM reads 'This is Just Known.' one character at a time ==
+after each character: the first 6 of its 128 memory numbers (h, the hidden state), the first 6 cell-state numbers (c), and its top 3 guesses for the next character
+   1 "T": h [0.011, 0.0, -0.008, 0.001, -0.118, 0.319] c [0.914, -0.209, -0.48, 0.489, -0.892, 0.633] guesses [["h", 0.562], [" ", 0.19], ["o", 0.076]] actual next "h" p 0.562
+   2 "h": h [0.914, 0.457, -0.682, 0.438, -0.026, 0.227] c [1.753, 0.674, -1.312, 1.284, -1.768, 0.235] guesses [["e", 0.537], ["a", 0.265], ["o", 0.101]] actual next "i" p 0.051
+   3 "i": h [0.987, 0.142, -0.774, 0.944, -0.888, 0.739] c [2.629, 1.223, -1.743, 1.867, -1.413, 1.061] guesses [["s", 0.698], ["r", 0.097], ["n", 0.07]] actual next "s" p 0.698
+   4 "s": h [0.993, 0.842, -0.693, 0.009, 0.084, 0.436] c [3.542, 2.145, -2.525, 2.794, 0.481, 0.467] guesses [[" ", 0.865], ["e", 0.039], ["t", 0.039]] actual next " " p 0.865
+   5 " ": h [0.0, 0.01, -0.001, 0.004, -0.738, 0.892] c [4.462, 3.142, -2.447, 2.644, -0.953, 1.43] guesses [["i", 0.676], ["c", 0.052], ["y", 0.047]] actual next "i" p 0.676
+   6 "i": h [0.988, 0.049, -0.959, 0.939, -0.776, 0.401] c [5.41, 4.033, -1.998, 3.562, -1.036, 1.284] guesses [["s", 0.957], ["t", 0.031], ["n", 0.006]] actual next "s" p 0.957
+   7 "s": h [0.557, 0.365, -0.046, 0.0, -0.758, -0.348] c [6.227, 4.516, -2.409, 4.445, -1.002, -0.364] guesses [[" ", 0.996], [".", 0.001], [",", 0.001]] actual next " " p 0.996
+   8 " ": h [0.0, 0.008, 0.0, 0.0, -0.855, 0.568] c [6.891, 5.48, -2.394, 4.017, -1.284, 0.645] guesses [["J", 0.323], ["t", 0.168], ["a", 0.072]] actual next "J" p 0.323
+   9 "J": h [0.995, 0.999, -0.145, 0.818, -0.772, 0.353] c [7.794, 6.402, -3.167, 1.711, -1.033, 0.391] guesses [["u", 0.991], ["i", 0.004], ["a", 0.003]] actual next "u" p 0.991
+  10 "u": h [0.04, 0.998, -0.994, 0.832, 0.006, 0.883] c [8.155, 7.278, -3.066, 2.128, 0.006, 1.388] guesses [["s", 0.9], ["m", 0.026], ["e", 0.015]] actual next "s" p 0.9
+  11 "s": h [0.71, 0.992, -0.132, 0.0, -0.652, 0.477] c [8.55, 5.16, -3.42, 2.11, -0.857, 0.519] guesses [["t", 0.97], ["e", 0.012], ["s", 0.005]] actual next "t" p 0.97
+  12 "t": h [0.002, 0.0, 0.0, 0.0, -0.946, 0.908] c [9.054, 2.035, -4.375, 1.699, -1.791, 1.514] guesses [[" ", 0.965], ["'", 0.006], ["o", 0.005]] actual next " " p 0.965
+  13 " ": h [0.015, 0.003, -0.949, 0.212, -0.119, 0.985] c [9.918, 2.898, -3.216, 2.194, -2.707, 2.455] guesses [["K", 0.705], ["s", 0.042], ["o", 0.04]] actual next "K" p 0.705
+  14 "K": h [0.99, 0.831, -0.944, 0.242, -0.994, 0.053] c [10.817, 3.252, -3.673, 2.442, -3.091, 1.239] guesses [["n", 0.924], ["e", 0.019], ["m", 0.01]] actual next "n" p 0.924
+  15 "n": h [0.175, 0.311, -0.966, 0.072, -0.992, 0.268] c [10.647, 1.648, -4.637, 3.096, -2.786, 0.275] guesses [["o", 0.988], ["v", 0.005], ["a", 0.003]] actual next "o" p 0.988
+  16 "o": h [0.0, 0.807, -0.602, 0.078, -0.72, 0.852] c [10.53, 2.626, -4.636, 3.302, -3.706, 1.264] guesses [["w", 0.939], ["b", 0.043], ["r", 0.01]] actual next "w" p 0.939
+  17 "w": h [0.92, 0.0, -0.972, 0.0, -0.755, 0.336] c [10.834, 1.702, -4.382, 4.027, -0.986, 0.358] guesses [["n", 0.956], [" ", 0.022], [",", 0.012]] actual next "n" p 0.956
+  18 "n": h [0.558, 0.001, -0.048, 0.001, -0.2, -0.635] c [11.438, 2.032, -5.38, 4.999, -0.203, -0.749] guesses [[".", 0.906], [",", 0.058], [" ", 0.023]] actual next "." p 0.906
+  19 ".": h [0.846, 0.001, -0.023, 0.008, 0.747, -0.763] c [12.06, 0.577, -2.315, 5.865, 0.966, -1.004] guesses [[" ", 0.86], ["\\n", 0.139], [".", 0.0]] actual next null p None
+the same weights at every step: the LSTM's 82,944 weights are reused 19 times
+
+== 4. surprise per character on the unseen text (Elman 1990 saw error peak at the start of each word) ==
+average surprise (loss) on a word's first letter: 2.892 (2,192 letters); on its other letters: 1.364 (7,892 letters)
+one sentence from the unseen text: "Here's a real update from our run."
+  surprise per character (predicting each one from everything before it): [["H", 2.49], ["e", 0.22], ["r", 0.01], ["e", 0.03], ["'", 0.25], ["s", 0.03], [" ", 0.0], ["a", 0.85], [" ", 0.03], ["r", 3.83], ["e", 0.4], ["a", 0.63], ["l", 0.18], [" ", 0.14], ["u", 3.82], ["p", 1.22], ["d", 5.93], ["a", 1.99], ["t", 0.6], ["e", 1.11], [" ", 0.45], ["f", 3.44], ["r", 2.0], ["o", 0.13], ["m", 0.03], [" ", 0.04], ["o", 3.09], ["u", 2.79], ["r", 0.32], [" ", 0.13], ["r", 3.54], ["u", 1.42], ["n", 1.47], [".", 4.13]]
+
+== 5. the same run with a plain RNN (only the line nn.LSTM changes to nn.RNN) ==
+RNN: 20,736 weights in the recurrent layer (32,489 in all); 141 s (timed on our machine)
+  loss on unseen text, every 100 steps: [[0, 4.2961], [100, 2.1584], [200, 1.8609], [300, 1.7397], [400, 1.6747], [500, 1.6384], [600, 1.6227], [700, 1.6058], [800, 1.6027], [900, 1.606], [1000, 1.5921], [1100, 1.5898], [1200, 1.59], [1300, 1.5882], [1400, 1.5949], [1500, 1.599]]
+  step 1,500 sample: "This is piper is find with over Wasures, start outpually. And the episode one gives is PyTors; and is recall. So four ninety-si"
+LSTM (from §2): 82,944 weights in the recurrent layer; loss on unseen text at step 1,500: 1.5524
+sets of weights per step: plain RNN 1, GRU 3 (reset, update, candidate), LSTM 4 (input, forget, cell candidate, output)
+  a RNN layer with 32 inputs and 128 memory numbers: 20,736 weights
+  a GRU layer with 32 inputs and 128 memory numbers: 62,208 weights
+  a LSTM layer with 32 inputs and 128 memory numbers: 82,944 weights
+
+== 6. vanishing gradients through time, measured: the gradient reaching the character k steps back ==
+setup: 64 snippets of 100 characters from the unseen text; loss on the 101st character only; the size (norm) of the gradient on each input character's 32 numbers, averaged over the snippets; k = 0 is the character just read
+RNN, untrained: relative to k = 0, at k = [0, 1, 2, 5, 10, 20, 30, 40, 50, 75, 99]: [1.0, 0.594, 0.281, 0.0395, 0.00137, 2.65e-06, 6.6e-09, 2.04e-11, 6.32e-14, 2.05e-20, 0.0]
+  all k = 0..99, relative (3 significant digits): [1.0, 0.594, 0.281, 0.148, 0.0753, 0.0395, 0.0186, 0.00992, 0.00517, 0.00284, 0.00137, 0.000739, 0.000387, 0.000204, 0.000106, 5.59e-05, 3.08e-05, 1.67e-05, 8.74e-06, 4.91e-06, 2.65e-06, 1.46e-06, 7.71e-07, 4.14e-07, 2.39e-07, 1.24e-07, 7.04e-08, 3.89e-08, 2.14e-08, 1.22e-08, 6.6e-09, 3.75e-09, 2.06e-09, 1.15e-09, 6.66e-10, 3.64e-10, 2.07e-10, 1.17e-10, 6.34e-11, 3.75e-11, 2.04e-11, 1.16e-11, 6.5e-12, 3.55e-12, 2.06e-12, 1.12e-12, 6.33e-13, 3.63e-13, 1.94e-13, 1.13e-13, 6.32e-14, 3.45e-14, 2.01e-14, 1.09e-14, 6.29e-15, 3.53e-15, 1.97e-15, 1.16e-15, 6.28e-16, 3.54e-16, 1.99e-16, 1.08e-16, 6.32e-17, 3.49e-17, 1.98e-17, 1.09e-17, 5.92e-18, 3.45e-18, 1.92e-18, 1.05e-18, 6.1e-19, 3.26e-19, 1.88e-19, 1.02e-19, 4.99e-20, 2.05e-20, 2.72e-21, 2.66e-22, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  raw size at k = 0: 0.002203; first k below 1% of it: 7
+LSTM, untrained: relative to k = 0, at k = [0, 1, 2, 5, 10, 20, 30, 40, 50, 75, 99]: [1.0, 0.508, 0.275, 0.0524, 0.00451, 4.34e-05, 4.06e-07, 3.99e-09, 4.22e-11, 4.54e-16, 0.0]
+  all k = 0..99, relative (3 significant digits): [1.0, 0.508, 0.275, 0.154, 0.0907, 0.0524, 0.0314, 0.0192, 0.0118, 0.00728, 0.00451, 0.00278, 0.00177, 0.00111, 0.000696, 0.000432, 0.000273, 0.000172, 0.000109, 6.87e-05, 4.34e-05, 2.7e-05, 1.67e-05, 1.06e-05, 6.71e-06, 4.14e-06, 2.64e-06, 1.63e-06, 1.02e-06, 6.5e-07, 4.06e-07, 2.57e-07, 1.62e-07, 1.02e-07, 6.5e-08, 4.02e-08, 2.56e-08, 1.6e-08, 1e-08, 6.32e-09, 3.99e-09, 2.57e-09, 1.62e-09, 1.02e-09, 6.43e-10, 4.09e-10, 2.58e-10, 1.64e-10, 1.04e-10, 6.68e-11, 4.22e-11, 2.68e-11, 1.69e-11, 1.08e-11, 6.79e-12, 4.34e-12, 2.78e-12, 1.76e-12, 1.11e-12, 6.99e-13, 4.47e-13, 2.83e-13, 1.78e-13, 1.12e-13, 7.12e-14, 4.49e-14, 2.87e-14, 1.8e-14, 1.13e-14, 7.16e-15, 4.49e-15, 2.83e-15, 1.81e-15, 1.14e-15, 7.24e-16, 4.54e-16, 2.86e-16, 1.8e-16, 1.15e-16, 7.36e-17, 4.6e-17, 2.96e-17, 1.84e-17, 1.19e-17, 7.5e-18, 4.66e-18, 3.02e-18, 1.89e-18, 1.19e-18, 7.57e-19, 4.8e-19, 2.89e-19, 1.6e-19, 7.63e-20, 2.61e-20, 8.31e-21, 0.0, 0.0, 0.0, 0.0]
+  raw size at k = 0: 0.0006388; first k below 1% of it: 9
+RNN, trained (§5): relative to k = 0, at k = [0, 1, 2, 5, 10, 20, 30, 40, 50, 75, 99]: [1.0, 0.775, 0.65, 0.337, 0.113, 0.0217, 0.00252, 0.000336, 4.8e-05, 3.88e-07, 3.22e-09]
+  all k = 0..99, relative (3 significant digits): [1.0, 0.775, 0.65, 0.507, 0.437, 0.337, 0.261, 0.191, 0.174, 0.134, 0.113, 0.0859, 0.0854, 0.0693, 0.0578, 0.0472, 0.0395, 0.0339, 0.0281, 0.023, 0.0217, 0.0186, 0.0136, 0.0107, 0.0084, 0.00663, 0.00536, 0.00465, 0.00421, 0.00345, 0.00252, 0.0018, 0.00157, 0.00138, 0.00127, 0.000969, 0.000884, 0.00074, 0.000552, 0.000541, 0.000336, 0.000282, 0.000258, 0.0002, 0.000197, 0.000161, 0.000122, 9.45e-05, 7.23e-05, 5.09e-05, 4.8e-05, 3.5e-05, 3.17e-05, 2.3e-05, 1.74e-05, 1.28e-05, 1.08e-05, 8.24e-06, 6.84e-06, 5.54e-06, 4.27e-06, 3.84e-06, 2.97e-06, 2.65e-06, 2.28e-06, 1.84e-06, 1.53e-06, 1.37e-06, 1.12e-06, 9.75e-07, 7.89e-07, 6.64e-07, 6.35e-07, 4.77e-07, 4.61e-07, 3.88e-07, 3.13e-07, 2.32e-07, 1.71e-07, 1.83e-07, 1.57e-07, 1.09e-07, 1.04e-07, 8.8e-08, 6.93e-08, 4.05e-08, 3.5e-08, 2.6e-08, 2.1e-08, 2.05e-08, 1.8e-08, 1.14e-08, 1.05e-08, 9.12e-09, 7.24e-09, 4.63e-09, 4.18e-09, 3.39e-09, 3.01e-09, 3.22e-09]
+  raw size at k = 0: 0.02007; first k below 1% of it: 24
+LSTM, trained (§2): relative to k = 0, at k = [0, 1, 2, 5, 10, 20, 30, 40, 50, 75, 99]: [1.0, 0.749, 0.55, 0.267, 0.056, 0.0051, 0.000655, 0.00014, 3.31e-05, 1.8e-06, 6.09e-08]
+  all k = 0..99, relative (3 significant digits): [1.0, 0.749, 0.55, 0.415, 0.339, 0.267, 0.178, 0.127, 0.101, 0.0748, 0.056, 0.0447, 0.0355, 0.0278, 0.0249, 0.0165, 0.0127, 0.00977, 0.0078, 0.00592, 0.0051, 0.00421, 0.00338, 0.00274, 0.00221, 0.00184, 0.00137, 0.0011, 0.00105, 0.000895, 0.000655, 0.000549, 0.000401, 0.000422, 0.00042, 0.000419, 0.000307, 0.000251, 0.000252, 0.000197, 0.00014, 0.000119, 0.000107, 0.000101, 8.28e-05, 6.93e-05, 6.11e-05, 5.76e-05, 4.14e-05, 3.92e-05, 3.31e-05, 3.27e-05, 2.93e-05, 2.25e-05, 1.94e-05, 1.75e-05, 1.72e-05, 1.69e-05, 1.32e-05, 1.01e-05, 8.52e-06, 7.87e-06, 7.4e-06, 6.66e-06, 6.03e-06, 6.05e-06, 5.56e-06, 5e-06, 3.97e-06, 3.7e-06, 3.46e-06, 2.37e-06, 2.31e-06, 2.62e-06, 2.9e-06, 1.8e-06, 1.8e-06, 1.5e-06, 1.39e-06, 1.29e-06, 1.06e-06, 1.29e-06, 1.12e-06, 1.08e-06, 7.77e-07, 4.87e-07, 4.75e-07, 6.49e-07, 5.44e-07, 5.25e-07, 4.95e-07, 2.14e-07, 1.86e-07, 1.78e-07, 1.6e-07, 1.4e-07, 1.19e-07, 1.24e-07, 8.86e-08, 6.09e-08]
+  raw size at k = 0: 0.01607; first k below 1% of it: 17
+
+== 7. remember the first symbol (made-up task): accuracy vs the gap ==
+task (made-up data): a sequence starts with one of 8 symbols, then a gap of random noise symbols (8 others), then '?'; the model must name the first symbol. Chance: 1 in 8 = 12.5%. Memory of 32 numbers, Adam 0.003, 3,000 steps of 64 sequences; tested on 1,000 new sequences per gap
+A. one fixed gap per training run:
+  RNN: (gap, % right after 3,000 steps): [[5, 100.0], [10, 100.0], [20, 10.7]]
+  LSTM: (gap, % right after 3,000 steps): [[5, 100.0], [10, 100.0], [20, 12.1]]
+B. one run per model, each step's gap drawn at random from 1 to 100 (short and long gaps mixed):
+  RNN (1,600 weights in the recurrent layer; 184 s): (step, [[gap, % right], ...]); gap 200 is twice the longest it trained on
+    [500, [[5, 24.3], [10, 25.6], [20, 23.8], [50, 23.9], [100, 23.8], [200, 23.1]]]
+    [1000, [[5, 20.1], [10, 18.2], [20, 12.3], [50, 10.6], [100, 12.2], [200, 15.7]]]
+    [1500, [[5, 27.0], [10, 26.0], [20, 22.5], [50, 24.9], [100, 26.3], [200, 26.2]]]
+    [2000, [[5, 24.6], [10, 25.1], [20, 24.2], [50, 23.4], [100, 24.6], [200, 23.8]]]
+    [3000, [[5, 25.0], [10, 26.0], [20, 28.3], [50, 24.8], [100, 26.7], [200, 24.3]]]
+  GRU (4,800 weights in the recurrent layer; 479 s): (step, [[gap, % right], ...]); gap 200 is twice the longest it trained on
+    [500, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+    [1000, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+    [1500, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+    [2000, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+    [3000, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+  LSTM (6,400 weights in the recurrent layer; 325 s): (step, [[gap, % right], ...]); gap 200 is twice the longest it trained on
+    [500, [[5, 42.5], [10, 42.6], [20, 35.9], [50, 37.2], [100, 37.6], [200, 35.8]]]
+    [1000, [[5, 89.0], [10, 90.2], [20, 89.1], [50, 88.3], [100, 87.6], [200, 89.6]]]
+    [1500, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+    [2000, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+    [3000, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+  LSTM, forget-gate bias 1 (6,400 weights in the recurrent layer; 241 s): (step, [[gap, % right], ...]); gap 200 is twice the longest it trained on
+    [500, [[5, 64.9], [10, 64.2], [20, 62.9], [50, 61.7], [100, 64.3], [200, 62.8]]]
+    [1000, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+    [1500, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+    [2000, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+    [3000, [[5, 100.0], [10, 100.0], [20, 100.0], [50, 100.0], [100, 100.0], [200, 100.0]]]
+C. the gradient reaching each step back from the answer, for the models of B, on 64 sequences with a gap of 100 (relative to the '?' step itself; k = 101 is the first symbol, the one it must remember)
+  RNN: at k = [0, 1, 10, 50, 100, 101]: [1.0, 0.31, 1.96e-06, 0.0, 0.0, 0.0]
+  GRU: at k = [0, 1, 10, 50, 100, 101]: [1.0, 0.168, 0.0179, 0.00519, 0.225, 0.982]
+  LSTM: at k = [0, 1, 10, 50, 100, 101]: [1.0, 0.431, 0.0258, 0.00277, 0.0421, 0.0835]
+  LSTM, forget-gate bias 1: at k = [0, 1, 10, 50, 100, 101]: [1.0, 0.408, 0.0147, 0.000184, 6.34e-05, 6.66e-05]
+
+== 8. the gates at work: the trained LSTM from §7 B on one sequence with a gap of 30 ==
+check: the hand-run LSTM gives the same answers as PyTorch's: True; right on 100.0% of 800 sequences with a gap of 30
+which of the 32 cell-state numbers carry the symbol? share of each one's variance explained by the first symbol, top 4: [[27, 1.281], [30, 1.242], [0, 1.206], [5, 1.181]]; median of all 32: 1.126
+forget gate, average over the 30 noise steps: top-4 memory units [0.771, 0.726, 0.698, 0.729]; all 32 units 0.769
+input gate on the first symbol vs during the noise, top-4 units: [0.577, 0.461, 0.571, 0.753] vs [0.497, 0.537, 0.411, 0.591]
+output gate at the '?' vs during the noise, top-4 units: [0.899, 0.989, 0.801, 0.926] vs [0.67, 0.696, 0.663, 0.787]
+one sequence: first symbol 7, then 30 noise symbols, then '?'; the model answered 7 (right)
+  unit 27 (the top memory unit), step by step (step 1 = the symbol, step 32 = '?'):
+    i: [0.9, 0.6, 0.73, 0.8, 0.62, 0.79, 0.61, 0.75, 0.58, 0.75, 0.72, 0.78, 0.81, 0.48, 0.55, 0.78, 0.79, 0.79, 0.81, 0.67, 0.79, 0.67, 0.56, 0.7, 0.75, 0.79, 0.67, 0.74, 0.56, 0.66, 0.79, 0.69]
+    f: [0.58, 0.85, 0.91, 0.89, 0.93, 0.92, 0.92, 0.91, 0.93, 0.92, 0.91, 0.92, 0.95, 0.93, 0.92, 0.92, 0.89, 0.92, 0.94, 0.91, 0.89, 0.86, 0.92, 0.91, 0.92, 0.94, 0.91, 0.91, 0.93, 0.85, 0.93, 0.98]
+    o: [0.93, 0.79, 0.87, 0.87, 0.93, 0.91, 0.93, 0.96, 0.94, 0.96, 0.91, 0.9, 0.97, 0.92, 0.93, 0.9, 0.88, 0.9, 0.99, 0.87, 0.88, 0.87, 0.92, 0.9, 0.95, 0.99, 0.87, 0.9, 0.93, 0.87, 0.98, 0.99]
+    c: [0.87, 1.25, 1.81, 2.39, 2.83, 3.38, 3.72, 4.14, 4.4, 4.77, 5.06, 5.42, 5.95, 5.99, 6.09, 6.34, 6.42, 6.69, 7.06, 7.1, 7.1, 6.79, 6.79, 6.86, 7.04, 7.37, 7.39, 7.45, 7.45, 7.02, 7.28, 7.81]
+  forget gate of the top 4 memory units at every step (rows = units [27, 30, 0, 5]): [[0.58, 0.85, 0.91, 0.89, 0.93, 0.92, 0.92, 0.91, 0.93, 0.92, 0.91, 0.92, 0.95, 0.93, 0.92, 0.92, 0.89, 0.92, 0.94, 0.91, 0.89, 0.86, 0.92, 0.91, 0.92, 0.94, 0.91, 0.91, 0.93, 0.85, 0.93, 0.98], [0.73, 0.78, 0.92, 0.94, 0.94, 0.96, 0.95, 0.96, 0.94, 0.96, 0.96, 0.97, 0.97, 0.94, 0.94, 0.96, 0.95, 0.97, 0.94, 0.96, 0.95, 0.93, 0.94, 0.96, 0.96, 0.94, 0.96, 0.96, 0.95, 0.92, 0.93, 0.92], [0.2, 0.95, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 1.0, 0.99, 1.0, 1.0, 1.0, 0.99, 1.0, 0.99, 0.99, 1.0, 1.0, 0.99, 0.99, 1.0, 0.99, 0.99, 1.0, 1.0, 1.0, 0.99, 0.99, 0.97], [0.56, 0.92, 0.94, 0.97, 0.97, 0.97, 0.98, 0.98, 0.98, 0.98, 0.98, 0.98, 0.98, 0.98, 0.98, 0.97, 0.99, 0.97, 0.96, 0.98, 0.99, 0.98, 0.98, 0.98, 0.98, 0.96, 0.98, 0.98, 0.98, 0.98, 0.96, 0.89]]
+
+== 9. the seq2seq bottleneck: copy a string of digits through one fixed vector of 32 numbers (made-up task) ==
+task: read a random digit string (made-up data), then write it back in the same order; trained on lengths 2-20, 3,000 steps of 64 strings, Adam 0.003; tested greedily (no teacher forcing) on 1,000 new strings per length
+plain: 10,266 weights; trained in 145 s (timed on our machine)
+  digits right, % by length (length, %; chance 10%): [[4, 93.6], [8, 67.6], [12, 45.3], [16, 35.2], [20, 29.2], [24, 26.0]]
+  whole string right, % by length: [[4, 91.4], [8, 25.4], [12, 0.2], [16, 0.0], [20, 0.0], [24, 0.0]]
+  length 20, % right at each output position 1-20: [95.6, 86.4, 73.0, 56.7, 45.9, 33.9, 23.9, 20.2, 18.5, 14.1, 15.3, 12.9, 12.4, 11.7, 11.3, 10.7, 9.8, 9.7, 11.3, 10.6]
+plain, input fed backwards: 10,266 weights; trained in 136 s (timed on our machine)
+  digits right, % by length (length, %; chance 10%): [[4, 99.4], [8, 83.7], [12, 57.6], [16, 42.8], [20, 36.0], [24, 31.3]]
+  whole string right, % by length: [[4, 98.9], [8, 56.0], [12, 3.8], [16, 0.0], [20, 0.0], [24, 0.0]]
+  length 20, % right at each output position 1-20: [97.7, 89.4, 79.0, 67.9, 57.0, 49.1, 41.2, 34.5, 29.8, 25.1, 22.3, 19.1, 18.9, 14.3, 13.8, 12.9, 12.6, 14.0, 10.3, 11.9]
+with attention: 10,586 weights; trained in 120 s (timed on our machine)
+  digits right, % by length (length, %; chance 10%): [[4, 100.0], [8, 100.0], [12, 99.9], [16, 99.2], [20, 98.5], [24, 96.4]]
+  whole string right, % by length: [[4, 100.0], [8, 100.0], [12, 99.6], [16, 97.9], [20, 95.2], [24, 88.7]]
+  length 20, % right at each output position 1-20: [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 99.8, 99.3, 98.8, 98.5, 98.1, 97.9, 97.6, 97.2, 97.1, 96.8, 96.7, 96.6, 95.9]
+one length-16 string: 1475602384901288
+  plain                        wrote 1475602818325406  (x = wrong digit: .......xxxxxxxxx)
+  plain, input fed backwards   wrote 1475062389248610  (x = wrong digit: ....xx...xxxxxxx)
+  with attention               wrote 1475602384901288  (x = wrong digit: ................)
+  the plain model's whole summary of it, the context vector (32 numbers): [0.13, -0.89, -0.35, 0.13, -0.15, -0.06, 0.72, 0.95, 0.36, -0.35, 0.17, -0.36, 0.12, -0.13, 0.42, -0.9, 0.02, 0.05, -0.28, -0.56, -0.7, -0.6, 0.49, -0.46, -0.13, 0.27, 0.12, -0.21, -0.86, 0.91, 0.93, -0.53]
+attention weights for a length-8 string 30799729 (it wrote 30799729): row = output digit 1-8, column = input digit 1-8
+  output 1: [0.93, 0.036, 0.026, 0.002, 0.005, 0.0, 0.0, 0.0]
+  output 2: [0.005, 0.94, 0.045, 0.001, 0.0, 0.001, 0.007, 0.0]
+  output 3: [0.001, 0.018, 0.945, 0.034, 0.001, 0.0, 0.001, 0.001]
+  output 4: [0.001, 0.002, 0.05, 0.914, 0.009, 0.001, 0.021, 0.001]
+  output 5: [0.0, 0.0, 0.0, 0.0, 0.961, 0.039, 0.0, 0.0]
+  output 6: [0.0, 0.0, 0.0, 0.0, 0.04, 0.958, 0.002, 0.0]
+  output 7: [0.0, 0.0, 0.001, 0.002, 0.0, 0.005, 0.992, 0.0]
+  output 8: [0.0, 0.001, 0.001, 0.006, 0.0, 0.0, 0.004, 0.988]
+largest weight in each row falls on input position: [1, 2, 3, 4, 5, 6, 7, 8]
+
+run time: 2396 s

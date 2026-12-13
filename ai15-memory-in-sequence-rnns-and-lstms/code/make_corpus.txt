@@ -1,0 +1,18 @@
+corpus.txt: the narration of AI01-AI13 (the channel's own scripts), one paragraph per line
+  ai01-what-happens-when-you-ask-chatgpt: 55 paragraphs, 1,990 words
+  ai02-what-is-machine-learning-really: 55 paragraphs, 2,015 words
+  ai03-how-machines-learn-gradient-descent: 47 paragraphs, 1,703 words
+  ai04-yes-or-no-logistic-regression: 41 paragraphs, 1,552 words
+  ai05-overfitting-bias-variance-regularization: 50 paragraphs, 1,709 words
+  ai06-is-your-model-any-good-metrics: 48 paragraphs, 1,743 words
+  ai07-decision-trees-random-forests-boosting: 48 paragraphs, 1,755 words
+  ai08-learning-without-labels-clustering-pca: 50 paragraphs, 1,749 words
+  ai09-neurons-and-neural-networks: 49 paragraphs, 1,751 words
+  ai10-backpropagation-how-networks-learn: 48 paragraphs, 1,752 words
+  ai11-training-deep-networks-and-why-gpus: 48 paragraphs, 1,746 words
+  ai12-how-machines-see-convolutional-networks: 40 paragraphs, 1,754 words
+  ai13-learning-by-reward-reinforcement-learning: 38 paragraphs, 1,750 words
+total: 617 paragraphs, 22,969 words, 133,415 characters
+distinct characters (the model's vocabulary): 73
+characters by frequency: ' ':22352 'e':13460 't':9928 'n':8061 's':7799 'o':7685 'a':7586 'i':7116 'r':6242 'h':4598 'l':3937 'd':3718 'u':2787 'c':2527 'p':2341 'm':2287 'g':2139 'w':2036 'f':2008 ',':1976 '.':1908 'y':1703 'b':1258 'v':1071 'k':882 '\n':617 'T':507 "'":485 '-':485 'x':413 ':':410 'A':312 'I':221 'z':194 'S':162 'W':134 'L':132 'N':129 'P':128 'O':126 '?':115 'R':113 'q':108 'F':103 'B':98 'H':85 'G':83 'E':82 'j':76 'C':69 'U':69 'M':67 '1':55 '2':44 'D':44 'K':41 '0':35 'J':31 'Y':30 '3':27 '6':25 '7':23 '9':22 '5':21 '8':19 'Q':18 '4':14 'X':13 '"':8 ';':8 'V':4 'Z':3 '!':2
+first 200 characters: "You type a question into ChatGPT. Why is the sky blue? You press Enter, and an answer starts flowing in, a few letters at a time.\nBehind that window, there's no database of ready-made answers. There's"

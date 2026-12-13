@@ -1,0 +1,4 @@
+step 0 | loss on unseen text 4.29 | "This is\n.Wf\n9zX pf1 mcwISkxUvV\nqWJ7? Wj,'Agaf5v ?9p4a9l9Ad8,VL88u::tN-.CD5QR-ngpT3J56\nPPTiN4R;IWkTW'50rdJ?euEWqCAqfS.onXZg;aKsw"
+step 200 | loss on unseen text 1.96 | 'This is tiftez Ip treew the six five hourngal pourty-ont. Apled. Aet bight Rerep on ie gex the coters: dowe pois for. One necaw'
+step 1,000 | loss on unseen text 1.56 | 'This is the bug so neuw the seventy percent fou confusers that cure forwer a neits the spists on this realed. So for on tone sw'
+step 1,500 | loss on unseen text 1.55 | 'This is the buil is mecrose, simply deluce afo the called the blue: forwardap. That idea into one bias downhill for a networks '
