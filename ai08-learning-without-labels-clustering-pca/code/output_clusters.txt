@@ -1,0 +1,9 @@
+images: 1797, numbers per image: 64
+digits: 10 clusters, sizes [86, 92, 108, 166, 180, 181, 182, 206, 224, 372]
+  silhouette 0.186, agreement with a rerun 0.72
+  match with the hidden labels: 0.62
+noise: 10 clusters, sizes [164, 166, 168, 175, 181, 183, 186, 186, 191, 197]
+  silhouette 0.012, agreement with a rerun 0.03
+variance kept by each component: [0.149, 0.136, 0.118, 0.084, 0.058] ...
+the first 2 components keep 28.5%
+components needed to keep 90%: 21
