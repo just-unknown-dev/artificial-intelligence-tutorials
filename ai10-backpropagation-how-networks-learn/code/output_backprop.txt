@@ -1,0 +1,5 @@
+forward:  p = 0.5000, loss = 0.6931
+by hand:  -2.00 x 0.25 x 3.00 = -1.5000
+PyTorch:  w.grad = -1.5000, b.grad = -0.5000
+nudge:    -1.4999
+again:    w.grad = -3.0000  (added up)
