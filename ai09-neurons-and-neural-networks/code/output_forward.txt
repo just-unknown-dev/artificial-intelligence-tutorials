@@ -1,0 +1,7 @@
+input [0 0]   sums [ 0 -1]   hidden [0 0]   output 0
+input [0 1]   sums [1 0]   hidden [1 0]   output 1
+input [1 0]   sums [1 0]   hidden [1 0]   output 1
+input [1 1]   sums [2 1]   hidden [2 1]   output 0
+XOR solved: True
+without ReLU: [2 1 1 0]
+one neuron with weights [-1 -1] and bias 2 gives [2 1 1 0]
