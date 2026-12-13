@@ -1,0 +1,1 @@
+digits_train.npz: 1,077 training images x 64 pixels (ink 0-16); images per digit 0-9: [109, 117, 111, 107, 113, 104, 102, 104, 105, 105]

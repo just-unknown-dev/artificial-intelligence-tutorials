@@ -1,0 +1,54 @@
+section 8's step table, repeated:
+  1: 2.31 | 0.125 | 0.139, 0 inf | 0 nan gradients
+  2: 3.27 | 0.463 | 3.41, 0 inf | 0 nan gradients
+  3: 4.39 | 1.86 | 9.33, 0 inf | 0 nan gradients
+  4: 3.45 | 2.73 | 4.31, 0 inf | 0 nan gradients
+  5: 17.9 | 3.38 | 24.8, 0 inf | 0 nan gradients
+  6: 6.46 | 26.6 | 25.1, 0 inf | 0 nan gradients
+  7: 35.1 | 26.6 | 85.8, 0 inf | 0 nan gradients
+  8: 18.4 | 39.5 | 173, 0 inf | 0 nan gradients
+  9: 167 | 132 | 926, 0 inf | 0 nan gradients
+  10: 3.87e+04 | 567 | 1.94e+05, 0 inf | 0 nan gradients
+  11: 1.16e+10 | 1.61e+05 | 8.18e+10, 0 inf | 0 nan gradients
+  12: 3.05e+07 | 3e+08 | 1.69e+08, 0 inf | 0 nan gradients
+  13: 1.18e+14 | 1.29e+09 | 5.18e+14, 0 inf | 0 nan gradients
+  14: 1.9e+30 | 9.2e+14 | 6.45e+30, 0 inf | 0 nan gradients
+  15: 1.63e+21 | 7.06e+22 | 1.4e+22, 0 inf | 0 nan gradients
+  16: 4.72e+31 | 7.06e+22 | 2.68e+32, 0 inf | 0 nan gradients
+  17: nan | 6.88e+33 | nan, 320 inf | 44,891 nan gradients
+  18: nan | 6.88e+33 | nan, 0 inf | 268,241 nan gradients (and 44,891 weights already nan)
+  19: nan | 3.09e+22 | nan, 0 inf | 268,306 nan gradients (and 268,241 weights already nan)
+  20: nan | 3.09e+22 | nan, 0 inf | 268,436 nan gradients (and 268,306 weights already nan)
+step 17's scores, 32 images x 10 digits (row = image in the batch, column = digit 0-9):
+  1: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  2: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  3: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  4: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  5: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  6: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  7: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  8: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  9: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  10: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  11: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  12: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  13: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  14: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  15: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  16: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  17: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  18: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  19: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  20: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  21: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  22: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  23: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  24: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  25: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  26: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  27: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  28: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  29: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  30: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  31: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]
+  32: ["inf", "inf", "inf", "inf", "inf", "inf", "-inf", "inf", "inf", "inf"]

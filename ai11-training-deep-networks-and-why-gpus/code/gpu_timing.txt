@@ -1,0 +1,46 @@
+== G0. the machine ==
+GPU: NVIDIA GeForce RTX 4060 Laptop GPU, 8.0 GB, 24 streaming multiprocessors, compute capability 8.9; NVIDIA driver 617.14
+CPU: 13th Gen Intel(R) Core(TM) i7-13700HX; 24 hardware threads; PyTorch uses 16 threads by default (one per core)
+PyTorch 2.14.1+cu130, CUDA 13.0, NumPy 2.5.4, Python 3.14.3, Windows 11
+float32 matmul precision: highest (TF32 for matmuls: False)
+
+== G1. the cost of one tiny operation (adding 1 to a single number), and of a 64 x 64 multiply ==
+  CPU: one tiny add 4.41 microseconds; one 64 x 64 multiply 14.78 microseconds
+  GPU: one tiny add 26.46 microseconds; one 64 x 64 multiply 23.63 microseconds
+  GPU, one tiny add and then reading the answer back (.item(), waits for the GPU): 55.79 microseconds
+  (each GPU operation is a separate 'kernel launch' with a fixed start-up cost; tiny work can't hide it)
+
+== G2. moving data ==
+  CPU memory -> GPU memory (over PCIe, from ordinary memory), the 1,077 training digits (275,712 bytes): 0.086 ms (3.2 GB/s)
+  CPU memory -> GPU memory (over PCIe, from ordinary memory), a 256 MiB tensor (268,435,456 bytes): 47.795 ms (5.6 GB/s)
+  copying 256 MiB within CPU memory: 29.38 ms (18 GB/s read + write)
+  copying 256 MiB within GPU memory: 2.54 ms (211 GB/s read + write)
+
+== G3. one training epoch on the digits: CPU vs GPU ==
+data: 1,077 training images, already in the device's memory; Adam 0.001; the same start (torch.manual_seed(0)) and shuffles; time = median of 7 epochs, after half a second of busy work and 2 warm-up epochs
+  64 -> 16 -> 10 (AI09's digit reader, 1,210 knobs), batches of 32 (34 steps): CPU, all cores 37.65 ms; GPU 39.43 ms; CPU, 1 thread 17.37 ms; GPU vs all cores 0.95 x (last batch's loss after 9 epochs: CPU 1.1463, GPU 1.1463)
+  64 -> 16 -> 10 (AI09's digit reader, 1,210 knobs), batches of 1,077 (1 step): CPU, all cores 1.24 ms; GPU 1.88 ms; CPU, 1 thread 0.95 ms; GPU vs all cores 0.66 x (last batch's loss after 9 epochs: CPU 2.2944, GPU 2.2944)
+  64 -> 512 -> 512 -> 10 (AI10's larger one, 301,066 knobs), batches of 32 (34 steps): CPU, all cores 91.04 ms; GPU 61.27 ms; CPU, 1 thread 86.28 ms; GPU vs all cores 1.49 x (last batch's loss after 9 epochs: CPU 0.0087, GPU 0.0087)
+  64 -> 512 -> 512 -> 10 (AI10's larger one, 301,066 knobs), batches of 1,077 (1 step): CPU, all cores 7.72 ms; GPU 1.61 ms; CPU, 1 thread 21.07 ms; GPU vs all cores 4.80 x (last batch's loss after 9 epochs: CPU 1.5821, GPU 1.5821)
+  64 -> 4096 -> 4096 -> 10 (a wide one, 17,088,522 knobs), batches of 32 (34 steps): CPU, all cores 3614.82 ms; GPU 255.41 ms; GPU vs all cores 14.15 x (last batch's loss after 9 epochs: CPU 0.0002, GPU 0.0002)
+  64 -> 4096 -> 4096 -> 10 (a wide one, 17,088,522 knobs), batches of 1,077 (1 step): CPU, all cores 364.92 ms; GPU 35.07 ms; GPU vs all cores 10.41 x (last batch's loss after 9 epochs: CPU 0.1956, GPU 0.1956)
+  (below 1 x, the GPU is slower: each step is a few dozen tiny operations, and each has a fixed start-up cost)
+
+== G4. one matrix multiply, n x n times n x n, float32: CPU vs GPU ==
+time per multiply = the median of 3 full passes over the sizes (each pass's value is itself a median of repeated blocks; [the 3 passes] shown in brackets); TFLOPS = 2 n^3 floating-point operations (n^3 multiply-adds) / time / 10^12
+     64 x 64   : CPU, all cores 0.008667 ms (0.060 TFLOPS) [0.008667, 0.00638, 0.01709]; CPU, 1 thread 0.008129 ms (0.064 TFLOPS) [0.006569, 0.01051, 0.008129]; GPU 0.0251 ms (0.021 TFLOPS) [0.02227, 0.0251, 0.02772]; GPU vs all cores: 0.35 x
+    128 x 128  : CPU, all cores 0.03868 ms (0.108 TFLOPS) [0.08057, 0.03693, 0.03868]; CPU, 1 thread 0.06011 ms (0.070 TFLOPS) [0.05638, 0.06909, 0.06011]; GPU 0.01838 ms (0.228 TFLOPS) [0.01794, 0.02429, 0.01838]; GPU vs all cores: 2.10 x
+    256 x 256  : CPU, all cores 0.1952 ms (0.172 TFLOPS) [0.1488, 0.198, 0.1952]; CPU, 1 thread 0.4113 ms (0.082 TFLOPS) [0.3768, 0.4113, 0.4401]; GPU 0.01626 ms (2.064 TFLOPS) [0.01626, 0.01386, 0.0181]; GPU vs all cores: 12.01 x
+    512 x 512  : CPU, all cores 1.115 ms (0.241 TFLOPS) [0.7868, 1.115, 1.535]; CPU, 1 thread 3.04 ms (0.088 TFLOPS) [2.95, 4.287, 3.04]; GPU 0.05194 ms (5.168 TFLOPS) [0.04666, 0.05194, 0.05265]; GPU vs all cores: 21.47 x
+  1,024 x 1,024: CPU, all cores 8.366 ms (0.257 TFLOPS) [5.829, 8.366, 10.18]; CPU, 1 thread 25.94 ms (0.083 TFLOPS) [24.67, 25.94, 30.84]; GPU 0.3697 ms (5.809 TFLOPS) [0.3227, 0.3697, 0.3793]; GPU vs all cores: 22.63 x
+  2,048 x 2,048: CPU, all cores 58.36 ms (0.294 TFLOPS) [39.71, 58.36, 65.48]; CPU, 1 thread 221.7 ms (0.077 TFLOPS) [160.7, 273.7, 221.7]; GPU 2.727 ms (6.299 TFLOPS) [2.455, 2.727, 2.731]; GPU vs all cores: 21.40 x
+  4,096 x 4,096: CPU, all cores 468.5 ms (0.293 TFLOPS) [314.1, 480.3, 468.5]; CPU, 1 thread 2240 ms (0.061 TFLOPS) [1387, 2240, 2263]; GPU 21.59 ms (6.366 TFLOPS) [21.56, 21.86, 21.59]; GPU vs all cores: 21.70 x
+  8,192 x 8,192: CPU, all cores 2874 ms (0.383 TFLOPS) [2695, 2874, 2927]; GPU 187.1 ms (5.877 TFLOPS) [185.3, 192.1, 187.1]; GPU vs all cores: 15.36 x
+same answer? GPU vs CPU at n = 1,024: largest difference 3.9e-07 of the largest value (float32 rounding)
+  check, CPU with all 24 hardware threads at n = 2,048: 38.19 ms (0.450 TFLOPS)
+  check, CPU with all 24 hardware threads at n = 8,192: 2714 ms (0.405 TFLOPS)
+the big one, n = 8,192 (549,755,813,888 multiply-adds): CPU (all cores) 2.874 s, GPU 0.187 s, 15.4 x faster
+for the sweep chart: sizes [64, 128, 256, 512, 1024, 2048, 4096, 8192]
+  CPU, all cores: ms [0.0087, 0.0387, 0.1952, 1.1152, 8.3657, 58.3622, 468.5239, 2873.5324]; TFLOPS [0.06, 0.108, 0.172, 0.241, 0.257, 0.294, 0.293, 0.383]
+  CPU, 1 thread: ms [0.0081, 0.0601, 0.4113, 3.0395, 25.9419, 221.7319, 2240.4685, None]; TFLOPS [0.064, 0.07, 0.082, 0.088, 0.083, 0.077, 0.061, None]
+  GPU: ms [0.0251, 0.0184, 0.0163, 0.0519, 0.3697, 2.7275, 21.5885, 187.0827]; TFLOPS [0.021, 0.228, 2.064, 5.168, 5.809, 6.299, 6.366, 5.877]

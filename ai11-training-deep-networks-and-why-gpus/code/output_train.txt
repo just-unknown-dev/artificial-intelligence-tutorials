@@ -1,0 +1,6 @@
+1077 training images, 301,066 knobs
+epoch 5: training loss 0.1395, validation accuracy 96.7%
+epoch 10: training loss 0.0545, validation accuracy 98.5%
+epoch 15: training loss 0.0307, validation accuracy 98.1%
+epoch 20: training loss 0.0171, validation accuracy 98.1%
+best epoch: 18 (validation 98.9%); test accuracy: 97.3%
