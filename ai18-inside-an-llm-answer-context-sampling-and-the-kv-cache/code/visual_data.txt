@@ -1,0 +1,221 @@
+
+== 0. the models and the prompt (read from the real configs and tokenizers) ==
+python 3.14.3 · torch 2.14.1+cpu · transformers 5.20.2 · CPU threads: 8
+Qwen3-0.6B: layers 28 · query heads 16 · KV heads 8 · head size 128 · hidden size 1024 · MLP size 3072 · vocabulary rows 151,936 · max_position_embeddings 40,960 · tied embeddings True · stored as torch.bfloat16
+Qwen3-0.6B-Base: layers 28 · query heads 16 · KV heads 8 · head size 128 · hidden size 1024 · MLP size 3072 · vocabulary rows 151,936 · max_position_embeddings 32,768 · tied embeddings True · stored as torch.bfloat16
+  Qwen's model card (published): 'Context Length: 32,768' · 'Number of Attention Heads (GQA): 16 for Q and 8 for KV' · 'Number of Layers: 28'
+GPT-2 small: layers 12 · heads 12 (each has its own keys and values) · head size 64 · hidden size 768 · vocabulary 50,257 · context 1,024
+Qwen tokenizer: 151,669 tokens (the model scores 151,936 rows; the extra rows are unused padding) · stop token '<|im_end|>' = 151645
+the hands-on's prompt after the chat template (thinking off): "<|im_start|>user\nWhy is the sky blue? Answer in one sentence.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+its tokens (23): ["<|im_start|>", "user", "\n", "Why", " is", " the", " sky", " blue", "?", " Answer", " in", " one", " sentence", ".", "<|im_end|>", "\n", "<|im_start|>", "assistant", "\n", "<think>", "\n\n", "</think>", "\n\n"]
+their IDs: [151644, 872, 198, 10234, 374, 279, 12884, 6303, 30, 21806, 304, 825, 11652, 13, 151645, 198, 151644, 77091, 198, 151667, 271, 151668, 271]
+Qwen3-0.6B's generation_config.json (its default sampling settings): {"do_sample": true, "temperature": 0.6, "top_k": 20, "top_p": 0.95}
+  Qwen's model card (published), non-thinking mode: 'Temperature=0.7, TopP=0.8, TopK=20, and MinP=0'; thinking mode: 'Temperature=0.6, TopP=0.95, TopK=20'
+
+== 1. the loop: GPT-2 on AI01's prompt 'The sky looks blue because' ==
+GPT-2 parameters: 124,439,808
+tokens: ["The", " sky", " looks", " blue", " because"] IDs: [464, 6766, 3073, 4171, 780]
+next-token probabilities, top 10 (temperature 1, as in AI01): [[" of", 28.22], [" the", 17.26], [" it", 10.55], [" we", 5.41], [" there", 4.21], [" you", 3.57], [" I", 2.78], [" they", 1.07], [" a", 0.99], [" this", 0.82]]
+  everything else: 25.1% spread over 50,247 other tokens
+greedy, 24 passes (always the top token), the text: " of the sun.\n\nThe sky is blue because of the sun.\n\nThe sky is blue because of the"
+pass by pass: [pass, chosen token, its probability %, the next two]:
+  [1, " of", 28.2, [" the", 17.26], [" it", 10.55]]
+  [2, " the", 51.7, [" a", 4.3], [" this", 3.23]]
+  [3, " sun", 6.3, [" rain", 3.18], [" wind", 2.81]]
+  [4, ".", 30.6, [",", 17.39], ["'s", 15.53]]
+  [5, "\n", 15.3, [" The", 11.97], [" It", 7.27]]
+  [6, "\n", 97.4, ["The", 0.21], ["I", 0.14]]
+  [7, "The", 9.1, ["\"", 5.69], ["I", 2.98]]
+  [8, " sky", 15.6, [" sun", 4.92], [" moon", 2.62]]
+  [9, " is", 35.4, [" looks", 31.62], [" has", 2.57]]
+  [10, " blue", 42.3, [" a", 2.64], [" green", 2.62]]
+  [11, " because", 84.0, [".", 2.46], [",", 1.68]]
+  [12, " of", 82.7, [" the", 3.69], [" it", 1.61]]
+  [13, " the", 71.8, [" a", 1.39], [" clouds", 1.1]]
+  [14, " sun", 22.2, [" moon", 21.05], [" sky", 4.34]]
+  [15, ".", 82.3, [",", 4.04], ["\n", 3.01]]
+  [16, "\n", 31.7, [" The", 20.45], [" There", 1.8]]
+  [17, "\n", 100.0, [".", 0.0], [" (", 0.0]]
+  [18, "The", 41.3, ["There", 2.64], ["It", 1.8]]
+  [19, " sky", 75.8, [" sun", 3.17], [" moon", 1.26]]
+  [20, " is", 87.5, [" looks", 5.52], [" has", 0.71]]
+  [21, " blue", 87.4, [" green", 1.41], [" red", 1.14]]
+  [22, " because", 97.0, [".", 0.27], [" for", 0.22]]
+  [23, " of", 98.1, [" the", 0.48], [" there", 0.24]]
+  [24, " the", 86.6, [" all", 0.56], [" a", 0.46]]
+
+== 2. temperature: divide the scores, then softmax (GPT-2, same prompt) ==
+AI04's softmax example, scores [2.0, 1.0, 0.1] (spam, promotion, personal), probabilities % at each temperature: {"T = 0.5": [86.4, 11.7, 1.9], "T = 1.0": [65.9, 24.2, 9.9], "T = 1.5": [55.7, 28.6, 15.7], "T = 2.0": [50.2, 30.4, 19.4]}
+the top 5 raw scores (logits): [[" of", -66.47], [" the", -66.961], [" it", -67.453], [" we", -68.122], [" there", -68.373]]
+gap between ' of' and ' the': 0.492; probability ratio = e^(gap / T)
+T = 0.5: scores / 0.5 -> top 5 scores [-132.94, -133.923, -134.907, -136.243, -136.746]
+  top 10 probabilities %: [[" of", 62.21], [" the", 23.27], [" it", 8.7], [" we", 2.29], [" there", 1.38], [" you", 0.99], [" I", 0.6], [" they", 0.09], [" a", 0.08], [" this", 0.05]]
+  ' of' / ' the' = 2.67 (e^(0.492 / 0.5) = 2.67) · everything outside the top 10: 0.3% · outside the top 100: 0.0% · tokens needed to cover 90%: 3
+T = 1.0: scores / 1.0 -> top 5 scores [-66.47, -66.961, -67.453, -68.122, -68.373]
+  top 10 probabilities %: [[" of", 28.22], [" the", 17.26], [" it", 10.55], [" we", 5.41], [" there", 4.21], [" you", 3.57], [" I", 2.78], [" they", 1.07], [" a", 0.99], [" this", 0.82]]
+  ' of' / ' the' = 1.63 (e^(0.492 / 1.0) = 1.63) · everything outside the top 10: 25.1% · outside the top 100: 12.4% · tokens needed to cover 90%: 222
+T = 1.5: scores / 1.5 -> top 5 scores [-44.313, -44.641, -44.969, -45.414, -45.582]
+  top 10 probabilities %: [[" of", 5.55], [" the", 4.0], [" it", 2.88], [" we", 1.85], [" there", 1.56], [" you", 1.4], [" I", 1.18], [" they", 0.63], [" a", 0.6], [" this", 0.52]]
+  ' of' / ' the' = 1.39 (e^(0.492 / 1.5) = 1.39) · everything outside the top 10: 79.8% · outside the top 100: 66.6% · tokens needed to cover 90%: 12,558
+T -> 0: all the probability goes to the top token (' of'): that is greedy decoding; the code uses argmax instead of dividing by 0
+
+== 3. top-k and top-p (nucleus) on the same distribution (GPT-2, temperature 1) ==
+top-k = 5 keeps: [[" of", 28.2, 43.0], [" the", 17.3, 26.3], [" it", 10.6, 16.1], [" we", 5.4, 8.2], [" there", 4.2, 6.4]] ([token, before %, after renormalizing %])
+  the 5 kept add up to 65.7% before renormalizing
+top-p = 0.9 keeps the smallest set of top tokens reaching 90%: 222 tokens (they add up to 90.0%; the last one kept: ' another' at 0.012%)
+top-p = 0.5 keeps the smallest set of top tokens reaching 50%: 3 tokens (they add up to 56.0%; the last one kept: ' it' at 10.554%)
+top-p = 0.9, how many tokens it keeps at each pass of the greedy run in section 1 (the nucleus adapts):
+   [[" of", 222], [" the", 555], [" sun", 3186], [".", 71], ["\n", 785], ["\n", 1], ["The", 1326], [" sky", 4009], [" is", 73], [" blue", 259], [" because", 5], [" of", 5], [" the", 149], [" sun", 449], [".", 4], ["\n", 885], ["\n", 1], ["The", 550], [" sky", 52], [" is", 2], [" blue", 4], [" because", 1], [" of", 1], [" the", 16]]
+top-k = 5 at the same passes always keeps 5
+
+== 4. too cold, too hot: GPT-2 continues 'The sky looks blue because' for 30 tokens ==
+T = 0 (greedy): " of the sun.\n\nThe sky is blue because of the sun.\n\nThe sky is blue because of the sun.\n\nThe sky"
+T = 0.7, seed 1: " the sun makes the sky blue.\n\n\nWhen the sun is about to fall, the sky changes color from blue to red. It is called \""
+T = 0.7, seed 2: " people are trying to eat it.\n\nThe sky is blue because people are trying to eat it.\n\nThe sky is blue because people are"
+T = 0.7, seed 3: " there's no sunlight.\n\nI could see a bit of a blue sky through the trees.\n\nThat's because, at the moment I"
+T = 1.5, seed 1: " up yet 32 holes have 2 UNDER 40 granite proofs Inside Science Track AUT TRA MISCELLANEOUS BIG Flyoffs 900 Profession IBird dislobduct"
+T = 1.5, seed 2: " people surf there down between angry increase holovi posts else People EncShell pervasive uses javascript CVE Numbercrow github spweet voting infring acid GUI libraries pigples"
+T = 1.5, seed 3: " there's more total video in flash the third or fourth being crashlit and clear since I mine meshes / text disc of 2 uncount ell Scriptures aren"
+
+== 5. the KV cache on and off (GPT-2, greedy): same tokens, then the time for one new token as the text grows ==
+60 greedy tokens after 'The sky looks blue because', with and without the cache, identical: True
+time for the next token when the text is already L tokens long (AI02's narration; fastest of 5 tries, milliseconds):
+  [L, with the cache (one new token reads the cached keys and values), without (all L tokens go through again), ratio]:
+  [16, 50.0, 92.5, 1.8]
+  [128, 56.3, 347.0, 6.2]
+  [256, 58.4, 559.5, 9.6]
+  [512, 57.8, 1144.8, 19.8]
+  [1000, 68.0, 2067.9, 30.4]
+
+== 6. quantization: GPT-2's weights in fewer bits (round trip, then measure) ==
+fixed text: the first 1,024 GPT-2 tokens of AI02's narration; starts "Here's a task. Write a function that decides whether an"
+parameters: 124,439,808 · in weight matrices (50): 124,318,464 (99.9%) · biases and norms: 121,344
+[weights, size in MB (million bytes), largest change to any weight, average surprise on the fixed text (nats per token), perplexity]:
+  ["float32", 497.8, 0.0, 3.6268, 37.59]
+  ["bfloat16", 248.9, 0.0304, 3.6282, 37.65]
+  ["int8, one scale per row", 125.1, 0.0673, 3.7276, 41.58]
+  ["int4, one scale per 32 weights", 70.4, 1.21, 7.3369, 1535.89]
+for scale: the largest weight in GPT-2's matrices is 17.102 in size; a typical one (median size): 0.0811; the largest is 211 times the typical size
+
+== 7. base vs post-trained (AI17): the same question, no chat template, greedy, to Qwen3-0.6B-Base ==
+Qwen3-0.6B-Base, prompt "Why is the sky blue? Answer in one sentence." as plain text, 40 tokens max: " The sky appears blue due to the scattering of sunlight by the Earth's atmosphere, where shorter wavelengths of light (blue and violet) are scattered more effectively than longer wavelengths (red and orange).<|endoftext|>"
+Qwen3-0.6B-Base, the same chat-template prompt as the hands-on: " ⚙ ⚙ ⚙ ⚙ ⚙ ⚙ ⚙ ⚙ ⚙ ⚙ ⚙ ⚙ ⚙ �"
+
+== 8. the hands-on, step by step (Qwen3-0.6B, float32, chat template, thinking off) ==
+Qwen3-0.6B parameters: 596,049,920 (embedding table 155,582,464, shared with the output layer; the rest 440,467,456)
+its weights: float32 2.38 GB · bfloat16 1.19 GB · int8 about 0.60 GB · int4 about 0.30 GB (arithmetic: parameters x bytes, scales not counted)
+T = 0 (greedy): "The sky appears blue because it contains a mixture of nitrogen and oxygen molecules that scatter light in the atmosphere." (21 tokens, then the stop token)
+  tokens: ["The", " sky", " appears", " blue", " because", " it", " contains", " a", " mixture", " of", " nitrogen", " and", " oxygen", " molecules", " that", " scatter", " light", " in", " the", " atmosphere", "."]
+T = 0.7, seed 1: "The sky appears blue because it contains a mixture of nitrogen and oxygen molecules that scatter light in the atmosphere." (21 tokens, then the stop token)
+  tokens: ["The", " sky", " appears", " blue", " because", " it", " contains", " a", " mixture", " of", " nitrogen", " and", " oxygen", " molecules", " that", " scatter", " light", " in", " the", " atmosphere", "."]
+T = 0.7, seed 2: "The sky appears blue because of the way sunlight is refracted through the atmosphere, causing it to scatter in the visible spectrum." (25 tokens, then the stop token)
+  tokens: ["The", " sky", " appears", " blue", " because", " of", " the", " way", " sunlight", " is", " refr", "acted", " through", " the", " atmosphere", ",", " causing", " it", " to", " scatter", " in", " the", " visible", " spectrum", "."]
+T = 0.7, seed 3: "The sky appears blue because it contains a mix of nitrogen and oxygen molecules that scatter incoming sunlight." (19 tokens, then the stop token)
+  tokens: ["The", " sky", " appears", " blue", " because", " it", " contains", " a", " mix", " of", " nitrogen", " and", " oxygen", " molecules", " that", " scatter", " incoming", " sunlight", "."]
+T = 1.5, seed 1: "The sky appears blue because it contains a mixture of water vapor and the Earth's atmosphere, creating a scattering effect that directs visible light to our eyes." (30 tokens, then the stop token)
+  tokens: ["The", " sky", " appears", " blue", " because", " it", " contains", " a", " mixture", " of", " water", " vapor", " and", " the", " Earth", "'s", " atmosphere", ",", " creating", " a", " scattering", " effect", " that", " directs", " visible", " light", " to", " our", " eyes", "."]
+T = 1.5, seed 2: "The sky appears blue because of the scattering of sunlight by the earth's atmosphere." (16 tokens, then the stop token)
+  tokens: ["The", " sky", " appears", " blue", " because", " of", " the", " scattering", " of", " sunlight", " by", " the", " earth", "'s", " atmosphere", "."]
+T = 1.5, seed 3: "The sky appears blue due to the scattering of sunlight by the nitrogen and oxygen molecules in the reach of Earth's atmosphere." (24 tokens, then the stop token)
+  tokens: ["The", " sky", " appears", " blue", " due", " to", " the", " scattering", " of", " sunlight", " by", " the", " nitrogen", " and", " oxygen", " molecules", " in", " the", " reach", " of", " Earth", "'s", " atmosphere", "."]
+the greedy answer pass by pass: [pass, chosen token, its probability % at T = 1, the runner-up and its %]:
+  [1, "The", 98.77, ["Because", 1.22]]
+  [2, " sky", 99.48, [" blue", 0.25]]
+  [3, " appears", 51.69, [" is", 48.21]]
+  [4, " blue", 100.0, ["蓝色", 0.0]]
+  [5, " because", 92.9, [" due", 6.48]]
+  [6, " it", 62.27, [" of", 26.13]]
+  [7, " contains", 91.43, [" reflects", 3.18]]
+  [8, " a", 85.05, [" nitrogen", 4.94]]
+  [9, " mixture", 74.98, [" mix", 6.26]]
+  [10, " of", 100.0, [" that", 0.0]]
+  [11, " nitrogen", 61.09, [" water", 15.54]]
+  [12, " and", 95.74, [",", 4.08]]
+  [13, " oxygen", 99.96, [" arg", 0.01]]
+  [14, " molecules", 56.04, [" gases", 21.41]]
+  [15, " that", 55.3, [",", 33.63]]
+  [16, " scatter", 60.98, [" absorb", 12.06]]
+  [17, " light", 67.63, [" incoming", 7.43]]
+  [18, " in", 88.05, [" efficiently", 3.0]]
+  [19, " the", 84.74, [" a", 11.03]]
+  [20, " atmosphere", 49.98, [" visible", 15.25]]
+  [21, ".", 93.36, [",", 6.44]]
+  [22, "<|im_end|>", 99.99, [" �", 0.0]]
+first answer token, T = 0.7: top 5 [["The", 99.81], ["Because", 0.19], ["Sky", 0.0], ["It", 0.0], ["Although", 0.0]] · outside the top 20: 0.0%
+first answer token, T = 1.0: top 5 [["The", 98.77], ["Because", 1.22], ["Sky", 0.0], ["It", 0.0], ["Although", 0.0]] · outside the top 20: 0.003%
+first answer token, T = 1.5: top 5 [["The", 93.77], ["Because", 5.01], ["Sky", 0.08], ["It", 0.07], ["Although", 0.06]] · outside the top 20: 0.683%
+along the greedy answer, the chance at each pass of rolling a token outside the top 20, and the expected number of such rolls over the whole answer:
+  T = 0.7: per pass % [0.0, 0.0, 0.0, 0.0, 0.0, 0.008, 0.0, 0.031, 0.086, 0.0, 0.034, 0.0, 0.0, 0.001, 0.0, 0.081, 0.025, 0.032, 0.0, 0.328, 0.0, 0.0] · expected over 22 passes: 0.006
+  T = 1.5: per pass % [0.683, 0.639, 0.399, 0.078, 0.419, 13.131, 3.561, 19.556, 21.028, 0.088, 18.045, 0.214, 0.308, 1.9, 2.945, 18.603, 12.128, 17.368, 4.668, 30.528, 4.874, 0.56] · expected over 22 passes: 1.717
+top-p = 0.9 at each pass of the greedy answer keeps: [1, 1, 2, 1, 1, 3, 1, 3, 5, 1, 4, 1, 1, 4, 3, 5, 5, 2, 2, 9, 1, 1] tokens
+a longer, open-ended request: 'Write a short story about a lighthouse keeper.' (first 50 tokens of the answer)
+  T = 0 (greedy): "**The Lighthouse Keeper’s Tale**\n\nIn the heart of a quiet coastal town, nestled between the cliffs and the sea, lived a lighthouse keeper named Elias. He had spent his life guarding the lighthouse, a structure that had stood for decades"
+  T = 0.7, seed 1: "**The Lighthouse Keeper’s Tale**  \n\nIn a small coastal town nestled between two cliffs, there lived a lighthouse keeper named Elias. He had spent his life guarding the lighthouse, a structure that stood at the edge of the sea, its"
+  T = 1.5, seed 1: "**The Lighthouse Keeper’s Tale**  \n\nIn a fog-hidden Isle of Gardner beyond the ocean’s waves, Lord Cromhryn hid there between crofts and\"wild earth with discretion once whispered sacred by sailors. Into his wooden dwelling, Ken dressed"
+
+== 9. the context window, and what a chat costs in tokens ==
+Qwen3-0.6B: 'Context Length: 32,768' (model card); GPT-2: 1,024 positions. The window holds the input and the answer together.
+the hands-on: 23 input tokens + 21 answer tokens + 1 stop token = 45 of 32,768
+turn 2 (made-up follow-up "Then why are sunsets red? Answer in one sentence."): the app sends the whole chat again: 66 input tokens; greedy answer "Sunsets appear red because the longer wavelengths of light (red and orange) are scattered more efficiently by the atmosphere, while shorter wavelengths (blue and violet) are scattered less." (36 tokens with the stop token)
+  input tokens per turn: turn 1 23, turn 2 66; output tokens: turn 1 22, turn 2 36; input tokens across both turns: 89
+this series' scripts so far, in Qwen3 tokens ([episode, narration only, running total, whole script.long.md file with its visual notes, running total; GPT-2 tokens of the narration]):
+  ["AI01", 2604, 2604, 6613, 6613, 2568]
+  ["AI02", 2563, 5167, 6660, 13273, 2551]
+  ["AI03", 2261, 7428, 6113, 19386, 2205]
+  ["AI04", 1944, 9372, 5501, 24887, 2008]
+  ["AI05", 2175, 11547, 8763, 33650, 2185]
+  ["AI06", 2187, 13734, 7676, 41326, 2236]
+  ["AI07", 2222, 15956, 9555, 50881, 2287]
+  ["AI08", 2250, 18206, 11062, 61943, 2331]
+  ["AI09", 2220, 20426, 11014, 72957, 2297]
+  ["AI10", 2213, 22639, 11813, 84770, 2288]
+  ["AI11", 2222, 24861, 12372, 97142, 2323]
+  ["AI12", 2259, 27120, 11934, 109076, 2367]
+  ["AI13", 2182, 29302, 10621, 119697, 2237]
+all 13 narrations: 29,302 tokens, which fits 32,768 and leaves 3,466 for the answer · GPT-2's 1,024 is smaller than any one episode's narration
+all 13 whole script files: 119,697 tokens (3.7 windows); the running total passes 32,768 at AI05
+if an app keeps only the newest whole script files that fit 32,768 tokens: ["AI12", "AI13"] (22,555 tokens); dropped from the front: ["AI01", "AI02", "AI03", "AI04", "AI05", "AI06", "AI07", "AI08", "AI09", "AI10", "AI11"]
+
+== 10. prefill vs decode, timed (Qwen3-0.6B, float32, this laptop's CPU, 8 threads, shared with other jobs) ==
+prompts: the first n tokens of AI01-AI02's narration (pool 5,167 tokens)
+[prompt tokens, prefill seconds (time to first token, fastest of 3), prefill tokens per second, decode ms per new token (fastest of 16), decode tokens per second, (medians: prefill s, decode ms)]:
+  [16, 0.519, 31, 149.3, 6.7, [0.589, 191.9]]
+  [64, 1.456, 44, 209.7, 4.8, [1.577, 306.7]]
+  [256, 3.28, 78, 191.9, 5.2, [3.379, 266.4]]
+  [1024, 13.007, 79, 504.1, 2.0, [14.116, 612.3]]
+  [2048, 24.301, 84, 419.7, 2.4, [24.428, 557.1]]
+each decode pass reads all 2.38 GB of float32 weights to make one token: at 149.3 ms per token that is 16 GB of weights read per second (arithmetic)
+
+== 11. the KV cache's size: formula vs the real tensors ==
+after reading the hands-on's 23-token prompt: 28 layers; each layer keeps keys [1, 8, 23, 128] and values [1, 8, 23, 128] ([batch, KV heads, tokens, head size]), torch.float32
+measured: 5,275,648 bytes · formula 2 x 28 layers x 8 KV heads x 128 x 4 bytes x 23 tokens = 5,275,648 · equal: True
+per token: float32 229,376 bytes · bfloat16 114,688 bytes (112 KiB)
+a full 32,768-token window, bfloat16: 3,758,096,384 bytes = 3.76 GB (3.50 GiB) · the model's own weights in bfloat16: 1.19 GB
+without grouped-query attention (16 KV heads, one per query head): 229,376 bytes per token, 7.52 GB for the full window
+GPT-2, float32: 73,728 bytes per token; its full 1,024-token window: 75.5 MB; its weights: 497.8 MB
+growth with the conversation (bfloat16, Qwen3-0.6B): [tokens, MB]: [[100, 11.5], [1000, 114.7], [4096, 469.8], [8192, 939.5], [16384, 1879.0], [32768, 3758.1]]
+
+== 12. lost in the middle, a small probe (Qwen3-0.6B, greedy, thinking off) ==
+filler: 20 paragraphs of AI02-AI13's narration (40-90 words each, picked with default_rng(0) from 236); one made-up fact inserted; 4 facts x 3 positions
+  start (before paragraph 1), 1,319 tokens, Q "What is the lighthouse keeper's cat named?": "The lighthouse keeper's cat is named Biscuit." -> found
+  start (before paragraph 1), 1,320 tokens, Q "Which platform does the train to Lindholm leave from?": "The train to Lindholm leaves from platform 14." -> found
+  start (before paragraph 1), 1,316 tokens, Q "What is Mira's favorite fruit?": "Mira's favorite fruit is persimmon." -> found
+  start (before paragraph 1), 1,323 tokens, Q "What time does the bakery on Elm Street open?": "The bakery on Elm Street opens at 6:45 in the morning." -> found
+  middle (after paragraph 10), 1,319 tokens, Q "What is the lighthouse keeper's cat named?": "The lighthouse keeper's cat is named Biscuit." -> found
+  middle (after paragraph 10), 1,320 tokens, Q "Which platform does the train to Lindholm leave from?": "The train to Lindholm leaves from platform 14." -> found
+  middle (after paragraph 10), 1,316 tokens, Q "What is Mira's favorite fruit?": "Mira's favorite fruit is the persimmon." -> found
+  middle (after paragraph 10), 1,323 tokens, Q "What time does the bakery on Elm Street open?": "The bakery on Elm Street opens at 6:45 in the morning." -> found
+  end (after paragraph 20), 1,319 tokens, Q "What is the lighthouse keeper's cat named?": "The lighthouse keeper's cat is named Biscuit." -> found
+  end (after paragraph 20), 1,320 tokens, Q "Which platform does the train to Lindholm leave from?": "The train to Lindholm leaves from platform 14." -> found
+  end (after paragraph 20), 1,316 tokens, Q "What is Mira's favorite fruit?": "Mira's favorite fruit is the persimmon." -> found
+  end (after paragraph 20), 1,323 tokens, Q "What time does the bakery on Elm Street open?": "The bakery on Elm Street opens at 6:45 in the morning." -> found
+hits per position: {"start (before paragraph 1)": "4 of 4", "middle (after paragraph 10)": "4 of 4", "end (after paragraph 20)": "4 of 4"}
+
+== 13. why temperature 0 can still change: batching and number formats (Qwen3-0.6B, greedy) ==
+the hands-on prompt alone vs the same prompt in a batch of 3 (same tokens, same positions; the batch padded to 28 tokens): largest difference among its 151,936 first-step scores: 2.38e-05; scores bit-for-bit identical: False; top token's probability 98.766476% vs 98.766464%; same top token: True
+greedy answer alone:    "The sky appears blue because it contains a mixture of nitrogen and oxygen molecules that scatter light in the atmosphere."
+greedy answer in batch: "The sky appears blue because it contains a mixture of nitrogen and oxygen molecules that scatter light in the atmosphere."
+greedy answer, weights and math in bfloat16 instead of float32: "The sky appears blue because it contains a mixture of nitrogen and oxygen molecules that scatter light in the atmosphere."
+  identical to the float32 greedy answer: True; the first 21 tokens match
+
+(run time: 639 s)

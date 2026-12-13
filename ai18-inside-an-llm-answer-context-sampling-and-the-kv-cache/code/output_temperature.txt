@@ -1,0 +1,8 @@
+prompt tokens: 23
+temperature 0 (greedy): 'The sky appears blue because it contains a mixture of nitrogen and oxygen molecules that scatter light in the atmosphere.'
+temperature 0.7, seed 1: 'The sky appears blue because it contains a mixture of nitrogen and oxygen molecules that scatter light in the atmosphere.'
+temperature 0.7, seed 2: 'The sky appears blue because of the way sunlight is refracted through the atmosphere, causing it to scatter in the visible spectrum.'
+temperature 0.7, seed 3: 'The sky appears blue because it contains a mix of nitrogen and oxygen molecules that scatter incoming sunlight.'
+temperature 1.5, seed 1: "The sky appears blue because it contains a mixture of water vapor and the Earth's atmosphere, creating a scattering effect that directs visible light to our eyes."
+temperature 1.5, seed 2: "The sky appears blue because of the scattering of sunlight by the earth's atmosphere."
+temperature 1.5, seed 3: "The sky appears blue due to the scattering of sunlight by the nitrogen and oxygen molecules in the reach of Earth's atmosphere."
