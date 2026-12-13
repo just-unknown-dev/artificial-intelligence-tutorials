@@ -1,0 +1,39 @@
+a straight line on (digits -> spam 0/1):
+  0 digits -> 0.02
+  10 digits -> 0.48
+  20 digits -> 0.95
+  30 digits -> 1.41
+  40 digits -> 1.87
+logistic regression on digits: score = 0.658 x digits + -4.138
+  0 digits -> P(spam) 0.016
+  5 digits -> P(spam) 0.300
+  10 digits -> P(spam) 0.920
+  15 digits -> P(spam) 0.997
+  20 digits -> P(spam) 1.000
+  30 digits -> P(spam) 1.000
+  40 digits -> P(spam) 1.000
+  P(spam) = 0.5 at 6.3 digits (where the score is 0)
+  share of real messages that are spam, by digit count:
+    0-0 digits: 4110 messages, 0.9% spam
+    1-4 digits: 766 messages, 7.8% spam
+    5-9 digits: 114 messages, 65.8% spam
+    10-14 digits: 148 messages, 93.9% spam
+    15-19 digits: 185 messages, 99.5% spam
+    20-200 digits: 251 messages, 99.6% spam
+two features: score = 0.6278 x digits + 0.00432 x length + -4.498
+  boundary (P = 0.5): digits = 7.16 - 0.0069 x length
+  accuracy on all messages with just these two features: 96.9%
+  sample of 120 messages for the scatter (digits, length, spam):
+  [[22, 137, 1], [21, 106, 1], [8, 106, 1], [21, 119, 1], [13, 154, 1], [19, 49, 1], [24, 161, 1], [0, 155, 1], [0, 73, 1], [5, 66, 1], [1, 155, 1], [17, 148, 1], [18, 158, 1], [27, 153, 1], [23, 165, 1], [19, 142, 1], [18, 165, 1], [5, 155, 1], [13, 175, 1], [11, 33, 1], [33, 173, 1], [17, 156, 1], [24, 146, 1], [12, 155, 1], [23, 161, 1], [14, 143, 1], [5, 155, 1], [13, 106, 1], [21, 148, 1], [16, 150, 1], [3, 149, 1], [5, 152, 1], [5, 145, 1], [12, 140, 1], [19, 157, 1], [17, 149, 1], [23, 158, 1], [19, 149, 1], [15, 152, 1], [18, 160, 1], [0, 5, 0], [0, 104, 0], [0, 33, 0], [0, 117, 0], [0, 47, 0], [0, 57, 0], [0, 22, 0], [0, 31, 0], [1, 146, 0], [0, 51, 0], [0, 26, 0], [0, 51, 0], [0, 152, 0], [1, 29, 0], [8, 151, 0], [0, 67, 0], [0, 86, 0], [0, 14, 0], [0, 44, 0], [0, 116, 0], [0, 46, 0], [0, 51, 0], [1, 133, 0], [1, 139, 0], [0, 144, 0], [0, 126, 0], [1, 37, 0], [0, 105, 0], [3, 107, 0], [0, 11, 0], [0, 35, 0], [0, 31, 0], [0, 46, 0], [0, 69, 0], [0, 24, 0], [0, 29, 0], [0, 22, 0], [0, 83, 0], [0, 23, 0], [0, 72, 0], [0, 183, 0], [0, 23, 0], [0, 121, 0], [0, 70, 0], [0, 50, 0], [0, 28, 0], [0, 31, 0], [0, 66, 0], [0, 55, 0], [0, 126, 0], [0, 53, 0], [0, 40, 0], [0, 82, 0], [0, 52, 0], [0, 34, 0], [0, 25, 0], [0, 48, 0], [0, 129, 0], [0, 8, 0], [0, 25, 0], [0, 44, 0], [0, 118, 0], [0, 44, 0], [0, 96, 0], [0, 24, 0], [0, 62, 0], [0, 147, 0], [0, 57, 0], [0, 35, 0], [0, 30, 0], [0, 35, 0], [1, 143, 0], [0, 34, 0], [3, 27, 0], [0, 40, 0], [0, 33, 0], [0, 55, 0], [2, 87, 0], [1, 110, 0], [0, 93, 0]]
+log loss for a spam message (label 1):
+  predicted P(spam) 0.99 -> loss 0.010
+  predicted P(spam) 0.9 -> loss 0.105
+  predicted P(spam) 0.5 -> loss 0.693
+  predicted P(spam) 0.1 -> loss 2.303
+  predicted P(spam) 0.01 -> loss 4.605
+softmax of scores [2.0, 1.0, 0.1] -> [0.659, 0.242, 0.099]
+test set: 149 spam, 966 good messages
+  threshold 0.5: caught 114 of 149 spam, flagged 1 of 966 good messages
+  threshold 0.3: caught 130 of 149 spam, flagged 7 of 966 good messages
+  threshold 0.1: caught 144 of 149 spam, flagged 91 of 966 good messages
+class_weight='balanced', threshold 0.5: caught 135 of 149 spam, flagged 11 of 966 good messages

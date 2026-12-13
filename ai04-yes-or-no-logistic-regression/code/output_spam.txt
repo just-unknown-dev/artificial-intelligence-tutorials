@@ -1,0 +1,7 @@
+messages: 5574, spam: 747 (13.4%)
+test accuracy: 96.8%
+always saying 'not spam' would score: 86.6%
+ 96.28% spam -> spam   WINNER! You have won a free prize. Call now to claim it
+  5.70% spam -> inbox  Are we still on for lunch tomorrow?
+ 49.99% spam -> inbox  Your parcel is waiting. Reply to arrange delivery
+words that push hardest toward spam: txt, call, text, free, stop, mobile, www, claim
